@@ -1,6 +1,7 @@
 <?php
 /**
- * Menu-plugin shortcodes ([ubermenu], [maxmegamenu]) become a core Navigation block.
+ * Menu-plugin shortcodes ([ubermenu], [maxmegamenu]) become this plugin's Menu block, which keeps the menu plugin's
+ * design while it is active, backed by a core Navigation menu that takes over when it is not.
  *
  * UberMenu stores its menus as ordinary WordPress menus plus extra items that only it understands: rows, columns
  * and tab containers that lay out a mega menu, custom HTML content, widget areas, lists of posts or terms built on
@@ -38,7 +39,22 @@ trait SWP_BB_Menus
             $this->report['unconverted'][] = strtolower($m[1]) . ' (menu "' . $menu->name . '" has no links)';
             return $this->block('core/shortcode', [], trim($shortcode));
         }
-        return $this->block('core/navigation', ['ref' => $ref, 'overlayMenu' => 'mobile'], '', [], '', true);
+        /**
+         * What a menu-plugin shortcode becomes: "keep-look" (default) is this plugin's Menu block, which lets the
+         * menu plugin keep drawing the menu while it is active and falls back to core Navigation; "navigation" is a
+         * plain core Navigation block straight away.
+         */
+        if (apply_filters('swp_bb_menu_conversion', 'keep-look') === 'navigation') {
+            return $this->block('core/navigation', ['ref' => $ref, 'overlayMenu' => 'mobile'], '', [], '', true);
+        }
+        $this->report['notes'][] = 'The menu keeps its ' . ($m[1] === 'ubermenu' || strtolower($m[1]) === 'ubermenu' ? 'UberMenu' : 'Max Mega Menu') . ' design while that plugin is active, and has a standard Navigation menu ready for when it is not.';
+        return $this->block('starterwp/menu', array_filter([
+            'provider' => strtolower($m[1]),
+            'menu' => (int)$menu->term_id,
+            'config' => sanitize_key((string)($atts['config_id'] ?? 'main')) ?: 'main',
+            'location' => sanitize_key($location),
+            'navigationRef' => $ref,
+        ], static fn($v) => $v !== '' && $v !== 0), '', [], '', true);
     }
 
     /** Builds (once per menu) a Navigation menu from a classic menu, understanding UberMenu's special items. */

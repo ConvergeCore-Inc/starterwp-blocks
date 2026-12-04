@@ -37,7 +37,7 @@ foreach (glob(dirname(__DIR__) . '/blocks/*/block.json') as $file) {
         $problems[] = 'PHP notice: ' . implode('; ', array_slice($notices, $before, 2));
     }
     $needsPage = in_array($meta['name'], ['starterwp/toc'], true);
-    if (trim($html) === '' && !$needsPage && !in_array($meta['name'], ['starterwp/before-after', 'starterwp/hotspots', 'starterwp/content-slider', 'starterwp/icon'], true)) {
+    if (trim($html) === '' && !$needsPage && !in_array($meta['name'], ['starterwp/before-after', 'starterwp/hotspots', 'starterwp/content-slider', 'starterwp/icon', 'starterwp/menu'], true)) {
         $problems[] = 'the example renders nothing';
     }
     if (preg_match('/<script\b/i', $html . $empty)) {

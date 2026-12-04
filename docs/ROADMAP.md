@@ -42,7 +42,7 @@ Stages 2 and 3 share one format (`docs/portable-format.md`), so a front end buil
 | 10 | Eject (custom blocks to core blocks) and a "Leave WordPress" checklist | Done: `wp swp eject`, `wp swp report` |
 | 10b | Hand-written HTML modules to real blocks, where nothing is lost | Done. `swp_bb_html_conversion` filter: `lossless` (default), `content`, `off` |
 | 11 | Forms, commerce and events modules, per site | |
-| 12 | UberMenu and Max Mega Menu shortcodes to a core Navigation block | Done. Custom content, widget areas and automatic post or term lists inside a menu are reported, not converted |
+| 12 | UberMenu and Max Mega Menu shortcodes | Done. They become the `starterwp/menu` block: the menu plugin keeps drawing the menu while it is active, and a core Navigation menu built from the same links takes over when it is not. Custom content, widget areas and automatic post or term lists inside a menu are reported |
 
 ## Module inventory
 

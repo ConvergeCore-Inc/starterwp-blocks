@@ -159,6 +159,13 @@ final class SWP_Eject
                 }
                 $this->notes[] = 'Image hotspots became the image and a numbered list; the markers on the image are gone.';
                 return self::join([self::img($s('imageUrl'), $s('imageAlt')), self::ul($notes, true)]);
+            case 'starterwp/menu':
+                $ref = (int)($a['navigationRef'] ?? 0);
+                if (!$ref || get_post_type($ref) !== 'wp_navigation') {
+                    return '';
+                }
+                $this->notes[] = 'Menus now use the standard Navigation block, without the menu plugin\'s design.';
+                return '<!-- wp:navigation ' . serialize_block_attributes(['ref' => $ref, 'overlayMenu' => 'mobile']) . ' /-->';
             case 'starterwp/rotating-text':
                 $phrases = array_filter(array_map(static fn($p) => trim((string)$p), (array)($a['phrases'] ?? [])));
                 return self::h(trim($s('prefix') . ' ' . implode(', ', $phrases) . ' ' . $s('suffix')), (int)($a['level'] ?? 3));

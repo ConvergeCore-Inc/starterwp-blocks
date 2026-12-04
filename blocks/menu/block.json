@@ -1,0 +1,23 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "starterwp/menu",
+	"title": "Menu (keeps a menu plugin's design)",
+	"category": "theme",
+	"icon": "menu",
+	"description": "Shows a WordPress menu with the design of UberMenu or Max Mega Menu while that plugin is active, and as a standard Navigation menu when it is not.",
+	"textdomain": "starterwp-blocks",
+	"attributes": {
+		"provider": { "type": "string", "enum": [ "ubermenu", "maxmegamenu" ], "default": "ubermenu" },
+		"menu": { "type": "number", "default": 0 },
+		"config": { "type": "string", "default": "main" },
+		"location": { "type": "string", "default": "" },
+		"navigationRef": { "type": "number", "default": 0 }
+	},
+	"example": {
+		"attributes": { "provider": "ubermenu", "menu": 0 }
+	},
+	"supports": { "html": false, "anchor": true, "align": [ "wide", "full" ], "spacing": { "margin": true } },
+	"editorScript": "swp-blocks-editor",
+	"render": "file:./render.php"
+}
