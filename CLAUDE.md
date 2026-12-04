@@ -71,6 +71,9 @@ These keep the blocks easy for both people and AI agents to read and edit.
   editor code in `assets/editor.js` only when that is not enough.
 - A `view.js` may only enhance HTML that is already complete. `tests/check-blocks.php`
   must pass.
+- Every block needs a core-block equivalent in `includes/class-swp-eject.php` and an
+  entry in `tests/fixtures/own-blocks.html`. `tests/check-eject.php` fails when a block
+  has neither.
 
 ## Before committing
 

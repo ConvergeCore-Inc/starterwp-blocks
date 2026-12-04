@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       StarterWP Blocks
  * Description:       Server-rendered blocks, a portable content export, plus a Beaver Builder → blocks converter (Tools → Beaver Builder to Blocks).
- * Version:           1.8.0
+ * Version:           1.9.0
  * Requires at least: 6.6
  * Requires PHP:      7.4
  * Author:            Starter WP, Inc.
@@ -13,7 +13,7 @@
 
 defined('ABSPATH') || exit;
 
-define('SWP_BLOCKS_VERSION', '1.8.0');
+define('SWP_BLOCKS_VERSION', '1.9.0');
 define('SWP_BLOCKS_FILE', __FILE__);
 define('SWP_BLOCKS_DIR', __DIR__);
 define('SWP_BLOCKS_URL', plugin_dir_url(__FILE__));
@@ -122,6 +122,7 @@ require_once SWP_BLOCKS_DIR . '/includes/class-swp-bb-converter.php';
 require_once SWP_BLOCKS_DIR . '/includes/class-swp-bb-cleanup.php';
 require_once SWP_BLOCKS_DIR . '/includes/class-swp-portable.php';
 require_once SWP_BLOCKS_DIR . '/includes/rest-portable.php';
+require_once SWP_BLOCKS_DIR . '/includes/class-swp-eject.php';
 if (is_admin()) {
     require_once SWP_BLOCKS_DIR . '/includes/admin-converter.php';
 }

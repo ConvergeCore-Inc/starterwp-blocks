@@ -39,7 +39,7 @@ Stages 2 and 3 share one format (`docs/portable-format.md`), so a front end buil
 | 7 | Custom blocks: counter, progress bars, countdown, map, share links, star rating, table of contents | Done. The carousel was dropped: sliders become galleries, quote lists or Query Loops |
 | 8 | Custom blocks: hover card, before/after, hotspots, rotating text. Pop-ups and off-canvas panels became core Details blocks; timeline is a core composition | Done |
 | 9 | Row and column features; saved rows to synced patterns | |
-| 10 | Eject (custom blocks to core blocks) and a "Leave WordPress" checklist | |
+| 10 | Eject (custom blocks to core blocks) and a "Leave WordPress" checklist | Done: `wp swp eject`, `wp swp report` |
 | 11 | Forms, commerce and events modules, per site | |
 
 ## Module inventory
