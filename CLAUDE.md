@@ -4,6 +4,12 @@ StarterWP Blocks is one plugin shared by every site that uses it. It provides cu
 blocks and a converter that turns Beaver Builder and Beaver Themer layouts into block
 markup. Sites currently using or adopting it: Dash Construction, verge.io.
 
+## What this plugin is for
+
+Content must be able to leave: first Beaver Builder, then the WordPress theme (a headless
+front end), then WordPress itself. `docs/ROADMAP.md` has the stages, the decisions already
+made and the order of work. Read it before starting something new.
+
 ## Where changes are made
 
 - This repository is the only source of truth.
@@ -33,6 +39,19 @@ markup. Sites currently using or adopting it: Dash Construction, verge.io.
 - Output must be the markup the block editor itself would save. If the editor would
   show "this block contains unexpected or invalid content" for it, it is a bug.
 - Prefer real core blocks over a Custom HTML block. Custom HTML is the fallback.
+
+## Portability rules
+
+- Use core blocks. A custom block needs a reason written in its pull request: what no
+  core block or composition of core blocks can do.
+- Every block the converter emits must come through `wp swp export` with its content in
+  `attrs` (`docs/portable-format.md`). `tests/check-export.py` checks this.
+- Content must not exist only as raw HTML where a real block could hold it. Custom HTML
+  is flagged `raw-html` in every export.
+- A custom block's HTML must be complete without JavaScript, because its rendered HTML is
+  the fallback for any reader that has no component for it.
+- If you change the export format in a way that would break a reader, raise
+  `SWP_Portable::FORMAT` and update `docs/portable-format.md`.
 
 ## Block rules
 

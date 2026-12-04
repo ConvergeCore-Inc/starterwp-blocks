@@ -36,3 +36,14 @@ unconverted modules in `summary.json` has not grown.
 
 `tools/validate-in-editor.py` (if present) is the companion check: it opens the real editor
 in a browser against a site whose pages have already been converted and saved.
+
+## Portable export
+
+```
+wp eval-file tests/check-portable-fixture.php     # known answers for the resolver
+wp swp export /tmp/export && python3 tests/check-export.py /tmp/export
+```
+
+The first runs the resolver on `tests/fixtures/core-blocks.html` and compares with the
+expected values. The second checks a whole export: every piece of text, image and link on
+each rendered page must also be in that page's block data.
