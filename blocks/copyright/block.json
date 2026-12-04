@@ -10,6 +10,11 @@
 	"attributes": {
 		"format": { "type": "string", "default": "© {year} {site}. All Rights Reserved." }
 	},
+	"example": {
+		"attributes": {
+			"format": "© {year} {site}. All Rights Reserved."
+		}
+	},
 	"supports": {
 		"html": false,
 		"color": { "text": true, "link": true, "background": false },
