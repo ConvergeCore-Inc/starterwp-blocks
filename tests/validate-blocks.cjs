@@ -95,7 +95,7 @@ for (const name of fs.existsSync(blocksDir) ? fs.readdirSync(blocksDir) : []) {
 	const meta = JSON.parse(fs.readFileSync(metaFile, 'utf8'));
 	if (!blocks.getBlockType(meta.name)) {
 		blocks.registerBlockType(meta.name, { apiVersion: meta.apiVersion || 3, title: meta.title || meta.name, category: meta.category || 'widgets', attributes: meta.attributes || {}, supports: meta.supports || {}, edit: () => null,
-			save: (meta.allowedBlocks || meta.parent) ? () => win.wp.element.createElement(win.wp.blockEditor.InnerBlocks.Content) : () => null });
+			save: (fs.existsSync(path.join(blocksDir, name, 'render.php')) && fs.readFileSync(path.join(blocksDir, name, 'render.php'), 'utf8').includes('$content')) ? () => win.wp.element.createElement(win.wp.blockEditor.InnerBlocks.Content) : () => null });
 	}
 }
 

@@ -298,6 +298,12 @@ final class SWP_BB_Converter
         if ($bgType === 'photo' && (!empty($s['bg_image']) || !empty($s['bg_image_src']))) {
             return $this->cover((int)($s['bg_image'] ?? 0), (string)($s['bg_image_src'] ?? ''), $s, $attrs, $classes, $spacing, $minHeight, $inner);
         }
+        if ($bgType === 'slideshow') {
+            $slideshow = $this->slideshow_row($s, $attrs, $classes, $spacing, $minHeight, $inner);
+            if ($slideshow !== '') {
+                return $slideshow;
+            }
+        }
         if (in_array($bgType, ['video', 'slideshow', 'embed', 'parallax'], true)) {
             $this->report['notes'][] = "A row used a $bgType background; it was converted without it.";
         }
@@ -312,6 +318,94 @@ final class SWP_BB_Converter
             $styles[] = 'min-height:' . $minHeight;
         }
         return $this->group($attrs, $classes, $styles, $spacing, $inner);
+    }
+
+    /**
+     * A row whose background is a slideshow of photos from the media library: this plugin's Slideshow Background
+     * block, holding a Group with the row's width, padding and text colour. '' when the row has no usable photos.
+     */
+    private function slideshow_row(array $s, array $attrs, array $classes, array $spacing, string $minHeight, array $inner): string
+    {
+        if (($s['ss_source'] ?? 'wordpress') !== 'wordpress') {
+            return ''; // photos from a SmugMug feed: reported by the caller as a lost background
+        }
+        $images = [];
+        $photos = $s['ss_photos'] ?? [];
+        $photos = is_string($photos) ? (json_decode($photos, true) ?: []) : (array)$photos;
+        foreach ($photos as $id) {
+            $url = is_numeric($id) ? (string)wp_get_attachment_url((int)$id) : '';
+            if ($url !== '') {
+                $images[] = ['id' => (int)$id, 'url' => $url];
+            }
+        }
+        if (!$images) {
+            return '';
+        }
+        $transition = (string)($s['ss_transition'] ?? 'fade');
+        if (!in_array($transition, ['fade', 'kenBurns', 'none'], true)) {
+            $this->report['notes'][] = 'A background slideshow used the "' . $transition . '" transition; it now fades.';
+        }
+        $block = ['images' => $images];
+        if ($transition === 'kenBurns') {
+            $block['effect'] = 'zoom';
+        }
+        $seconds = (float)($s['ss_speed'] ?? 3);
+        if ($seconds > 0 && $seconds != 3.0) {
+            $block['seconds'] = $seconds;
+        }
+        $fade = (float)($s['ss_transitionDuration'] ?? $s['ss_transition_duration'] ?? 1);
+        if ($fade > 0 && $fade != 1.0) {
+            $block['fadeSeconds'] = $fade;
+        }
+        if (in_array($s['ss_randomize'] ?? 'false', ['true', '1', 1, true], true)) {
+            $block['random'] = true;
+        }
+        $type = $s['bg_overlay_type'] ?? 'color';
+        if ($type === 'color' && !empty($s['bg_overlay_color'])) {
+            [$hex, $alpha] = $this->rgba((string)$s['bg_overlay_color']);
+            if ($hex !== '' && $alpha > 0) {
+                $block['overlayColor'] = $hex;
+                $block['overlayOpacity'] = (int)round($alpha * 100);
+            }
+        } elseif ($type === 'gradient') {
+            $block['overlayColor'] = '#000000';
+            $block['overlayOpacity'] = 30;
+            $this->report['notes'][] = 'A gradient background overlay became a 30% dark overlay.';
+        }
+        if ($minHeight !== '') {
+            $block['minHeight'] = $minHeight;
+        }
+        // Last, where the editor writes them.
+        foreach (['align', 'anchor'] as $key) {
+            if (!empty($attrs[$key])) {
+                $block[$key] = $attrs[$key];
+            }
+        }
+        // The row's own box: its content width, padding, extra classes and text colour.
+        $group = array_diff_key($attrs, ['align' => 1, 'anchor' => 1]);
+        $styles = [];
+        if (!empty($s['text_color'])) {
+            $this->color($group, $classes, $styles, 'text', $s['text_color']);
+        }
+        unset($spacing['margin']);
+        return $this->block('starterwp/slideshow', $block, '', [$this->group($group, $classes, $styles, $spacing, $inner)], '');
+    }
+
+    /** Wraps slides in this plugin's Carousel block. $o: autoplay, seconds, moveSeconds, effect, pauseOnHover, dots, arrows, label. */
+    private function carousel(array $slides, array $o): string
+    {
+        $slides = array_values(array_filter($slides, static fn($b) => trim((string)$b) !== ''));
+        if (count($slides) < 2) {
+            return implode("\n\n", $slides);
+        }
+        $defaults = ['label' => 'Carousel', 'effect' => 'slide', 'autoplay' => true, 'seconds' => 10, 'moveSeconds' => 0.5, 'pauseOnHover' => true, 'dots' => true, 'arrows' => false];
+        $attrs = [];
+        foreach ($defaults as $key => $default) {
+            if (array_key_exists($key, $o) && $o[$key] != $default) {
+                $attrs[$key] = $o[$key];
+            }
+        }
+        return $this->block('starterwp/carousel', $attrs, '', $slides, '');
     }
 
     private function column_group(array $group, array $kids): string
@@ -847,6 +941,8 @@ final class SWP_BB_Converter
             }
         }
         $out = [];
+        $slider = $layout === 'slider' || ($layout === '' && count($list) > 1);
+        $nameFirst = $slider && ($s['testimonial_image_position'] ?? '') === 'top';
         foreach ($items as $it) {
             $inner = [];
             if (($s['enable_rating'] ?? 'no') === 'yes' && $it['rating'] > 0) {
@@ -854,23 +950,40 @@ final class SWP_BB_Converter
                 $inner[] = $this->paragraph('<span aria-hidden="true">' . $stars . '</span><span class="screen-reader-text">' . esc_html(sprintf('%d out of 5 stars', min(5, $it['rating']))) . '</span>', ['align' => 'center', 'color' => 'daa520', 'className' => 'swp-rating']);
             }
             $textColor = (string)($s['testimonial_description_opt_color'] ?? '');
-            foreach ($this->html_to_blocks($it['text'], ['color' => $textColor]) as $b) {
-                $inner[] = $b;
-            }
+            $text = $this->html_to_blocks($it['text'], ['color' => $textColor, 'align' => $nameFirst ? 'center' : '']);
+            $who = [];
             if ($it['author'] !== '') {
                 $level = (int)substr((string)($s['testimonial_heading_tag_selection'] ?? 'h3'), 1) ?: 3;
-                $inner[] = $this->heading(esc_html($it['author']), $level, ['color' => $s['testimonial_heading_color'] ?? '', 'align' => 'center']);
+                $who[] = $this->heading(esc_html($it['author']), $level, ['color' => $s['testimonial_heading_color'] ?? '', 'align' => 'center']);
             }
-            if ($it['designation'] !== '' && $it['designation'] !== 'Designation') {
-                $inner[] = $this->paragraph(esc_html($it['designation']), ['align' => 'center', 'color' => $s['testimonial_designation_color'] ?? '']);
+            if (trim($it['designation']) !== '' && $it['designation'] !== 'Designation') {
+                $who[] = $this->paragraph(esc_html($it['designation']), ['align' => 'center', 'color' => $s['testimonial_designation_color'] ?? '']);
             }
-            $attrs = ['className' => 'swp-testimonial', 'layout' => ['type' => 'constrained']];
+            // With the photo set to "top", the module shows the name above the text.
+            foreach ($nameFirst ? array_merge($who, $text) : array_merge($text, $who) as $b) {
+                $inner[] = $b;
+            }
+            // A slide uses the full width of its carousel, as the module's slider did.
+            $attrs = ['className' => 'swp-testimonial'] + ($slider ? [] : ['layout' => ['type' => 'constrained']]);
             $classes = ['swp-testimonial'];
             $styles = [];
             if (!empty($s['layout_background'])) {
                 $this->color($attrs, $classes, $styles, 'background', $s['layout_background']);
             }
             $out[] = $this->group($attrs, $classes, $styles, ['padding' => ['top' => '30px', 'right' => '30px', 'bottom' => '30px', 'left' => '30px']], $inner);
+        }
+        if ($slider && count($out) > 1) {
+            $navigation = (string)($s['navigation'] ?? 'wide');
+            return $this->carousel($out, [
+                'label' => 'Testimonials',
+                'effect' => ($s['transition'] ?? 'horizontal') === 'fade' ? 'fade' : 'slide',
+                'autoplay' => !in_array($s['auto_play'] ?? '1', ['0', 0, 'false', false, ''], true),
+                'seconds' => (float)(trim((string)($s['pause'] ?? '')) ?: 10),
+                'moveSeconds' => (float)(trim((string)($s['speed'] ?? '')) ?: 0.5),
+                'pauseOnHover' => !in_array($s['auto_hover'] ?? '1', ['0', 0, 'false', false, ''], true),
+                'dots' => in_array($navigation, ['wide', 'compact-wide'], true),
+                'arrows' => in_array($navigation, ['compact', 'compact-wide'], true),
+            ]);
         }
         return implode("\n\n", $out);
     }

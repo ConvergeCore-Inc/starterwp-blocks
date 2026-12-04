@@ -256,6 +256,39 @@ final class SWP_Eject
                 return $id ? $m[1] . '<' . $m[2] . $m[3] . ' id="' . esc_attr($id) . '">' . $m[4] . '</' . $m[2] . '>' : $m[0];
             }, $content);
         }
+        // Blocks that hold other blocks keep what is inside them. A carousel becomes a Group of its slides, and a
+        // slideshow background becomes a Cover with its first image.
+        $content = preg_replace_callback('#<!-- wp:starterwp/carousel(?:\s+\{.*?\})?\s*-->(.*?)<!-- /wp:starterwp/carousel -->#s', function ($m) use (&$changed) {
+            $changed++;
+            $this->notes[] = 'A carousel became a list: every slide is shown, one under the other.';
+            return "<!-- wp:group -->\n<div class=\"wp-block-group\">" . trim($m[1]) . "</div>\n<!-- /wp:group -->";
+        }, $content);
+        $content = preg_replace_callback('#<!-- wp:starterwp/slideshow(?:\s+(\{.*?\}))?\s*-->(.*?)<!-- /wp:starterwp/slideshow -->#s', function ($m) use (&$changed) {
+            $changed++;
+            $a = isset($m[1]) ? (array)json_decode($m[1], true) : [];
+            $first = (array)(((array)($a['images'] ?? []))[0] ?? []);
+            $url = (string)($first['url'] ?? '');
+            $id = (int)($first['id'] ?? 0);
+            $color = sanitize_hex_color((string)($a['overlayColor'] ?? '')) ?: '#000000';
+            $dim = !empty($a['overlayColor']) ? (int)(round(((int)($a['overlayOpacity'] ?? 0)) / 10) * 10) : 0;
+            $attrs = array_filter(['url' => $url, 'id' => $id]) + ['dimRatio' => $dim, 'customOverlayColor' => $color];
+            $wrap = ['wp-block-cover'];
+            $style = '';
+            if (preg_match('/^([\d.]+)(px|vh|%|em|rem|vw)$/', (string)($a['minHeight'] ?? ''), $h)) {
+                $attrs['minHeight'] = (float)$h[1] == (int)$h[1] ? (int)$h[1] : (float)$h[1];
+                $attrs['minHeightUnit'] = $h[2];
+                $style = ' style="min-height:' . esc_attr($a['minHeight']) . '"';
+            }
+            if (!empty($a['align'])) {
+                $attrs['align'] = (string)$a['align'];
+                $wrap[] = 'align' . $a['align'];
+            }
+            $span = 'wp-block-cover__background' . ($dim !== 50 ? ' has-background-dim-' . $dim : '') . ' has-background-dim';
+            $this->notes[] = 'A slideshow background became a Cover block with its first image.';
+            return '<!-- wp:cover ' . serialize_block_attributes($attrs) . " -->\n" . '<div class="' . esc_attr(implode(' ', $wrap)) . '"' . $style . '>'
+                . ($url !== '' ? '<img class="wp-block-cover__image-background' . ($id ? ' wp-image-' . $id : '') . '" alt="" src="' . esc_url($url) . '" data-object-fit="cover"/>' : '')
+                . '<span aria-hidden="true" class="' . $span . '" style="background-color:' . esc_attr($color) . '"></span><div class="wp-block-cover__inner-container">' . trim($m[2]) . "</div></div>\n<!-- /wp:cover -->";
+        }, $content);
         // A Mega Menu holds other blocks, so it is replaced as a whole, before the blocks that stand alone.
         $content = preg_replace_callback('#<!-- wp:starterwp/menu(?:\s+\{.*?\})?\s*-->.*?<!-- /wp:starterwp/menu -->#s', function ($m) use (&$changed) {
             $parsed = parse_blocks($m[0]);

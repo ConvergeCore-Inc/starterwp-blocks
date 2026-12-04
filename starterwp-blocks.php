@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       StarterWP Blocks
  * Description:       Server-rendered blocks, a portable content export, plus a Beaver Builder → blocks converter (Tools → Beaver Builder to Blocks).
- * Version:           1.11.0
+ * Version:           1.12.0
  * Requires at least: 6.6
  * Requires PHP:      7.4
  * Author:            Starter WP, Inc.
@@ -13,7 +13,7 @@
 
 defined('ABSPATH') || exit;
 
-define('SWP_BLOCKS_VERSION', '1.11.0');
+define('SWP_BLOCKS_VERSION', '1.12.0');
 define('SWP_BLOCKS_FILE', __FILE__);
 define('SWP_BLOCKS_DIR', __DIR__);
 define('SWP_BLOCKS_URL', plugin_dir_url(__FILE__));
@@ -29,7 +29,7 @@ add_action('init', static function () {
     wp_add_inline_script('swp-blocks-editor', 'window.swpSiteName = ' . wp_json_encode(get_bloginfo('name')) . ';', 'before');
     // Blocks with their own editor code in assets/editor.js. Every other folder in blocks/ gets a generated editor:
     // a live preview plus a settings panel built from the attributes in its block.json.
-    $handWritten = ['content-slider', 'icon', 'copyright', 'menu', 'menu-item'];
+    $handWritten = ['content-slider', 'icon', 'copyright', 'menu', 'menu-item', 'slideshow', 'carousel'];
     $generic = [];
     foreach (glob(SWP_BLOCKS_DIR . '/blocks/*/block.json') ?: [] as $file) {
         $type = register_block_type(dirname($file));

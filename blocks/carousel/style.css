@@ -1,0 +1,25 @@
+/* Carousel. Without the script the slides are a plain list; with it they share one cell and one is visible. */
+.swp-carousel__track { display: grid; gap: 1.5em; }
+.swp-carousel.is-js { position: relative; }
+.swp-carousel.is-js .swp-carousel__track { gap: 0; overflow: hidden; }
+.swp-carousel.is-js .swp-carousel__track > * {
+	grid-area: 1 / 1; margin: 0; min-width: 0; visibility: hidden; opacity: 0;
+	transition: transform var(--swp-carousel-move, 0.5s) ease, opacity var(--swp-carousel-move, 0.5s) ease, visibility 0s linear var(--swp-carousel-move, 0.5s);
+}
+.swp-carousel.is-js.is-effect-slide .swp-carousel__track > * { opacity: 1; transform: translateX(100%); }
+.swp-carousel.is-js.is-effect-slide .swp-carousel__track > .is-before { transform: translateX(-100%); }
+.swp-carousel.is-js .swp-carousel__track > .is-active { visibility: visible; opacity: 1; transform: none; transition-delay: 0s; }
+.swp-carousel__dots { display: flex; justify-content: center; gap: 8px; margin-top: 12px; }
+.swp-carousel__dot { width: 10px; height: 10px; padding: 0; border: 0; border-radius: 50%; background: currentColor; opacity: 0.25; cursor: pointer; }
+.swp-carousel__dot[aria-current="true"] { opacity: 1; }
+.swp-carousel__arrow {
+	position: absolute; top: 50%; transform: translateY(-50%); z-index: 1; width: 36px; height: 36px; padding: 0; border: 0;
+	background: none; color: inherit; font-size: 28px; line-height: 1; cursor: pointer;
+}
+.swp-carousel__arrow.is-previous { left: 0; }
+.swp-carousel__arrow.is-next { right: 0; }
+.swp-carousel.has-arrows .swp-carousel__track { margin-inline: 40px; }
+.swp-carousel__dot:focus-visible, .swp-carousel__arrow:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) {
+	.swp-carousel.is-js .swp-carousel__track > * { transition: none; }
+}

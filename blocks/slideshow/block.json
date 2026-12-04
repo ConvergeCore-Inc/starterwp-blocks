@@ -1,0 +1,36 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "starterwp/slideshow",
+	"title": "Slideshow Background",
+	"category": "design",
+	"icon": "images-alt2",
+	"description": "A section whose background is a slideshow of images, fading from one to the next, with an optional slow zoom (Ken Burns). The blocks placed inside sit on top of it.",
+	"textdomain": "starterwp-blocks",
+	"attributes": {
+		"images": {
+			"type": "array",
+			"default": [],
+			"items": { "type": "object", "properties": { "id": { "type": "number" }, "url": { "type": "string" } } }
+		},
+		"effect": { "type": "string", "enum": [ "fade", "zoom" ], "default": "fade" },
+		"seconds": { "type": "number", "default": 3 },
+		"fadeSeconds": { "type": "number", "default": 1 },
+		"random": { "type": "boolean", "default": false },
+		"overlayColor": { "type": "string", "default": "" },
+		"overlayOpacity": { "type": "number", "default": 0 },
+		"minHeight": { "type": "string", "default": "" }
+	},
+	"example": {
+		"attributes": {
+			"images": [ { "id": 0, "url": "https://s.w.org/images/core/5.3/MtBlanc1.jpg" }, { "id": 0, "url": "https://s.w.org/images/core/5.3/Windbuchencom.jpg" } ],
+			"effect": "zoom", "overlayColor": "#000000", "overlayOpacity": 50, "minHeight": "300px"
+		},
+		"innerBlocks": [ { "name": "core/heading", "attributes": { "content": "A heading over the slideshow" } } ]
+	},
+	"supports": { "html": false, "anchor": true, "align": [ "wide", "full" ], "spacing": { "margin": true } },
+	"editorScript": "swp-blocks-editor",
+	"style": "file:./style.css",
+	"viewScript": "file:./view.js",
+	"render": "file:./render.php"
+}

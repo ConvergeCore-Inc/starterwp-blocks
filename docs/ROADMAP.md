@@ -43,6 +43,7 @@ Stages 2 and 3 share one format (`docs/portable-format.md`), so a front end buil
 | 10b | Hand-written HTML modules to real blocks, where nothing is lost | Done. `swp_bb_html_conversion` filter: `lossless` (default), `content`, `off` |
 | 11 | Forms, commerce and events modules, per site | |
 | 12 | UberMenu and Max Mega Menu shortcodes | Done. An UberMenu menu becomes the `starterwp/menu` block (Mega Menu): a bar of `starterwp/menu-item` blocks whose panels are ordinary blocks (grids of links with icons and descriptions, Query Loops), with the look read from the old menu's CSS. It does not need UberMenu. Widget areas, tab groups and automatic term lists are reported. Max Mega Menu becomes a core Navigation block |
+| 13 | Slideshow row backgrounds and testimonial sliders | Done. A row with a slideshow background becomes `starterwp/slideshow` (fade or Ken Burns zoom, overlay, speed, random order) holding the row's content. Testimonial sliders (Beaver Builder and Ultimate Addons) become `starterwp/carousel` with their autoplay, timing, transition, dots and arrows |
 
 ## Module inventory
 

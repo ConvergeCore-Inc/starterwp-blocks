@@ -1,0 +1,17 @@
+/* Slideshow Background: images stacked behind the content; the active one is visible. */
+.swp-slideshow { position: relative; display: flex; align-items: center; overflow: hidden; }
+.swp-slideshow__slides, .swp-slideshow__overlay { position: absolute; inset: 0; }
+.swp-slideshow__slide {
+	position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; object-fit: cover;
+	opacity: 0; transition: opacity var(--swp-slideshow-fade, 1s) linear;
+}
+.swp-slideshow__slide.is-active { opacity: 1; }
+.swp-slideshow__content { position: relative; width: 100%; z-index: 1; }
+.swp-slideshow.is-effect-zoom .swp-slideshow__slide.is-active,
+.swp-slideshow.is-effect-zoom .swp-slideshow__slide.is-leaving {
+	animation: swp-slideshow-zoom calc(var(--swp-slideshow-seconds, 3s) + var(--swp-slideshow-fade, 1s) * 2) linear forwards;
+}
+@keyframes swp-slideshow-zoom { from { transform: scale(1); } to { transform: scale(1.15); } }
+@media (prefers-reduced-motion: reduce) {
+	.swp-slideshow__slide { transition: none; animation: none !important; }
+}
