@@ -73,7 +73,7 @@ wp swp export ~/site-export --media
 writes every published page as structured JSON, HTML and Markdown, with menus, design
 tokens, templates, styles, redirects and the media files. The files need neither WordPress
 nor this plugin to read. `docs/portable-format.md` describes the format and
-`docs/ROADMAP.md` where this is going.
+`docs/ROADMAP.md` where this is going. `examples/astro-starter/` builds a static site from an export.
 
 ## Updates
 
