@@ -76,7 +76,9 @@
 				),
 				el('div', be.useBlockProps(),
 					slides.length
-						? el(ServerSideRender, { block: 'starterwp/content-slider', attributes: Object.assign({}, a, { autoplay: false }) })
+						// The preview is inert: each slide is a link, and a click would otherwise load
+						// that page inside the editor canvas and break the editor.
+						? el(c.Disabled, null, el(ServerSideRender, { block: 'starterwp/content-slider', attributes: Object.assign({}, a, { autoplay: false }) }))
 						: el(c.Placeholder, { icon: 'slides', label: __('Content Slider', 'starterwp-blocks'), instructions: __('Add slides from the block settings.', 'starterwp-blocks') },
 							el(be.MediaUploadCheck, null, el(be.MediaUpload, { onSelect: add, allowedTypes: ['image'], render: function (o) { return el(c.Button, { variant: 'primary', onClick: o.open }, __('Add first slide', 'starterwp-blocks')); } })))
 				)
