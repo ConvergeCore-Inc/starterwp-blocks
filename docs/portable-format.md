@@ -75,6 +75,7 @@ A flag marks something that does not move by itself.
 | Flag | Meaning |
 |---|---|
 | `raw-html` | A Custom HTML block or loose HTML. It can only be passed through as-is. |
+| `raw-css` | A Custom HTML block that holds only `<style>` or stylesheet links: presentation, no content. |
 | `shortcode` | A shortcode. `html` holds its output at export time. |
 | `behaviour:form`, `behaviour:search`, `behaviour:comments`, `behaviour:login` | Something that needs a working replacement on the new platform. |
 | `plugin-block` | A block that is not part of WordPress. Its `attrs` follow that block's `block.json`. |

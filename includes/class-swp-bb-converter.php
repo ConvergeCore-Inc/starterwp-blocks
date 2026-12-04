@@ -13,6 +13,7 @@ final class SWP_BB_Converter
     use SWP_BB_Extra_Modules;
     use SWP_BB_Core_Modules;
     use SWP_BB_Themer;
+    use SWP_BB_Html;
 
     public const META_CONVERTED = '_swp_bb_converted';
     public const META_PREV_CONTENT = '_swp_bb_previous_content';
@@ -631,10 +632,10 @@ final class SWP_BB_Converter
         if ($html === '') {
             return '';
         }
-        if ($html === wp_strip_all_tags($html)) {
+        if ($html === wp_strip_all_tags($html) && !preg_match('/^\[[a-z][\w-]*(\s[^\]]*)?\]$/i', $html)) {
             return $this->paragraph(esc_html($html), []);
         }
-        return $this->block('core/html', [], $html);
+        return $this->structured_html_module($html);
     }
 
     private function icon_module(array $s): string

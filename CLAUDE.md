@@ -105,6 +105,8 @@ Where handlers live, one method per module:
 - `includes/trait-swp-bb-extra-modules.php`: wired in `extra_module()`.
 - `includes/trait-swp-bb-core-modules.php`: modules that map to core blocks, wired in
   `core_module()`. Put new core mappings here.
+- `includes/trait-swp-bb-themer.php`: Themer modules, field connections, layouts.
+- `includes/trait-swp-bb-html.php`: hand-written HTML modules.
 
 Things a conversion cannot keep are written to the conversion notes, never dropped
 silently: custom bullet icons, carousels and sliders (they become galleries, quote lists
