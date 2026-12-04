@@ -198,6 +198,45 @@
 		save: function () { return el(be.InnerBlocks.Content); }
 	});
 
+	/* ---------------------------------------------------------------- Slideshow background and carousel */
+
+	// Both hold other blocks, which are edited in place. The slideshow shows its first image behind them; the
+	// carousel lists its slides one under the other so each can be edited.
+	registerBlockType('starterwp/slideshow', {
+		edit: function (props) {
+			var a = props.attributes, images = a.images || [];
+			var blockProps = be.useBlockProps({ className: 'swp-slideshow', style: { minHeight: a.minHeight || undefined } });
+			var inner = be.useInnerBlocksProps({ className: 'swp-slideshow__content' }, { template: [['core/group', { layout: { type: 'constrained' } }, [['core/heading', {}]]]] });
+			var pick = el(be.MediaUploadCheck, null, el(be.MediaUpload, {
+				multiple: true, gallery: true, allowedTypes: ['image'], value: images.map(function (i) { return i.id; }),
+				onSelect: function (media) { props.setAttributes({ images: media.map(function (m) { return { id: m.id, url: m.url }; }) }); },
+				render: function (o) { return el(c.Button, { variant: 'secondary', onClick: o.open }, images.length ? __('Change images', 'starterwp-blocks') + ' (' + images.length + ')' : __('Choose images', 'starterwp-blocks')); }
+			}));
+			return el(Fragment, null,
+				el(be.InspectorControls, null, el(c.PanelBody, { title: __('Slideshow', 'starterwp-blocks') }, pick, settingsFor('starterwp/slideshow', props, ['images']))),
+				el('div', blockProps,
+					el('div', { className: 'swp-slideshow__slides' }, images.length ? el('img', { className: 'swp-slideshow__slide is-active', src: images[0].url, alt: '' }) : null),
+					a.overlayColor && a.overlayOpacity ? el('span', { className: 'swp-slideshow__overlay', style: { backgroundColor: a.overlayColor, opacity: a.overlayOpacity / 100 } }) : null,
+					el('div', inner)
+				)
+			);
+		},
+		save: function () { return el(be.InnerBlocks.Content); }
+	});
+	registerBlockType('starterwp/carousel', {
+		edit: function (props) {
+			var blockProps = be.useBlockProps({ className: 'swp-carousel' });
+			var inner = be.useInnerBlocksProps({ className: 'swp-carousel__track' }, { template: [['core/quote', {}], ['core/quote', {}]] });
+			return el(Fragment, null,
+				el(be.InspectorControls, null, el(c.PanelBody, { title: __('Carousel', 'starterwp-blocks') },
+					el('p', null, __('Each block directly inside is one slide. They are listed here so each can be edited; visitors see one at a time.', 'starterwp-blocks')),
+					settingsFor('starterwp/carousel', props))),
+				el('div', blockProps, el('div', inner))
+			);
+		},
+		save: function () { return el(be.InnerBlocks.Content); }
+	});
+
 	/* ---------------------------------------------------------------- Blocks with a generated editor */
 
 	// Every block listed in window.swpGenericBlocks gets a live server-rendered preview and a settings panel built

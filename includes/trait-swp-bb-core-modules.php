@@ -655,17 +655,24 @@ trait SWP_BB_Core_Modules
 
     private function bb_testimonials_module(array $s): string
     {
-        $out = [$this->plain_heading((string)($s['heading'] ?? ''), 'h3')];
+        $quotes = [];
         foreach ($this->list_setting($s['testimonials'] ?? []) as $item) {
             $inner = $this->text_blocks((string)($item['testimonial'] ?? ''));
             if ($inner) {
-                $out[] = $this->block('core/quote', [], '<blockquote class="wp-block-quote">', $inner, '</blockquote>');
+                $quotes[] = $this->block('core/quote', [], '<blockquote class="wp-block-quote">', $inner, '</blockquote>');
             }
         }
-        if (count($out) > 2) {
-            $this->report['notes'][] = 'A testimonial slider became a list of quotes.';
-        }
-        return $this->join_blocks($out);
+        // The module is a slider: dots in its "wide" layout, arrows in its "compact" one.
+        $compact = ($s['layout'] ?? 'wide') === 'compact';
+        return $this->join_blocks([$this->plain_heading((string)($s['heading'] ?? ''), 'h3'), $this->carousel($quotes, [
+            'label' => 'Testimonials',
+            'effect' => ($s['transition'] ?? 'slide') === 'fade' ? 'fade' : 'slide',
+            'autoplay' => !in_array($s['auto_play'] ?? '1', ['0', 0, 'false', false, ''], true),
+            'seconds' => (float)(trim((string)($s['pause'] ?? '')) ?: 4),
+            'moveSeconds' => (float)(trim((string)($s['speed'] ?? '')) ?: 0.5),
+            'dots' => !$compact && !in_array($s['dots'] ?? '1', ['0', 0, ''], true),
+            'arrows' => $compact && !in_array($s['arrows'] ?? '1', ['0', 0, ''], true),
+        ])]);
     }
 
     /** Beaver Builder "Pricing Table" and Ultimate Addons "Pricing Box": one column per plan. */

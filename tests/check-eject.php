@@ -29,7 +29,7 @@ foreach (glob(dirname(__DIR__) . '/blocks/*/block.json') as $file) {
 if (strpos($result['content'], 'wp:starterwp/') !== false) {
     $problems[] = 'plugin blocks are left after ejecting';
 }
-foreach (['Example Co.', 'Slide title', 'Slide text', '1,500+', 'Design: 80%', '1 Main Street, Springfield', 'Rating', 'Front title', 'Back text', 'Old', 'New', 'Front door', 'We build websites, stores for you', 'First part', 'Detail', 'On this page', 'Plain link', 'With a panel', 'Panel link', 'Panel description'] as $text) {
+foreach (['Example Co.', 'Slide title', 'Slide text', '1,500+', 'Design: 80%', '1 Main Street, Springfield', 'Rating', 'Front title', 'Back text', 'Old', 'New', 'Front door', 'We build websites, stores for you', 'First part', 'Detail', 'On this page', 'Plain link', 'With a panel', 'Panel link', 'Panel description', 'Over the slideshow', 'Slide one text', 'Slide two text'] as $text) {
     // Text is in the markup, or (for Navigation links, which have no markup of their own) in a block's attributes.
     if (strpos(wp_strip_all_tags($result['content']), $text) === false && strpos($result['content'], '"' . $text . '"') === false) {
         $problems[] = 'text missing after eject: ' . $text;

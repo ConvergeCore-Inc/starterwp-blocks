@@ -103,3 +103,15 @@ it creates is removed afterwards. UberMenu itself does not need to be installed.
 Icons that exist only in a newer or paid icon set are converted when the set's `svgs`
 folder is in `wp-content/uploads/fontawesome/` (or named with the
 `swp_bb_icon_svg_folders` filter); otherwise each one is reported as unconverted.
+
+## Slideshow backgrounds and testimonial carousels
+
+```
+wp eval-file tests/check-slideshow-carousel.php /tmp/slideshow
+node tests/validate-blocks.cjs --wp=/path/to/wordpress /tmp/slideshow
+```
+
+Builds a Beaver Builder page with a slideshow row background (Ken Burns) and both testimonial
+slider modules, converts it and checks the Slideshow Background and Carousel blocks: their
+settings, rendering without JavaScript, export and eject. Beaver Builder does not need to
+be active.

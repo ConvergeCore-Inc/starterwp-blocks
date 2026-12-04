@@ -1,0 +1,32 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "starterwp/carousel",
+	"title": "Carousel",
+	"category": "design",
+	"icon": "slides",
+	"description": "Shows the blocks placed inside it one at a time, as slides: testimonials, quotes, cards. Each block directly inside is one slide.",
+	"textdomain": "starterwp-blocks",
+	"attributes": {
+		"label": { "type": "string", "default": "Carousel" },
+		"effect": { "type": "string", "enum": [ "slide", "fade" ], "default": "slide" },
+		"autoplay": { "type": "boolean", "default": true },
+		"seconds": { "type": "number", "default": 10 },
+		"moveSeconds": { "type": "number", "default": 0.5 },
+		"pauseOnHover": { "type": "boolean", "default": true },
+		"dots": { "type": "boolean", "default": true },
+		"arrows": { "type": "boolean", "default": false }
+	},
+	"example": {
+		"attributes": { "label": "Testimonials" },
+		"innerBlocks": [
+			{ "name": "core/paragraph", "attributes": { "content": "First slide" } },
+			{ "name": "core/paragraph", "attributes": { "content": "Second slide" } }
+		]
+	},
+	"supports": { "html": false, "anchor": true, "align": [ "wide", "full" ], "spacing": { "margin": true } },
+	"editorScript": "swp-blocks-editor",
+	"style": "file:./style.css",
+	"viewScript": "file:./view.js",
+	"render": "file:./render.php"
+}

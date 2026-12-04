@@ -545,6 +545,11 @@ final class SWP_Portable
                 $attrs['media'] = $item;
             }
         }
+        foreach ((array)($attrs['images'] ?? []) as $image) {
+            if (is_array($image) && !empty($image['url']) && is_string($image['url'])) {
+                $this->add_media_url($image['url']);
+            }
+        }
         foreach (['url', 'src', 'href', 'poster', 'mediaUrl', 'mediaLink'] as $key) {
             if (!empty($attrs[$key]) && is_string($attrs[$key]) && preg_match('#\.(jpe?g|png|gif|webp|avif|svg|mp4|m4v|mov|webm|ogv|mp3|m4a|ogg|wav|pdf|docx?|xlsx?|pptx?|zip)(\?.*)?$#i', $attrs[$key])) {
                 $this->add_media_url($attrs[$key]);

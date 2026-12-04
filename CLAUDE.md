@@ -59,9 +59,10 @@ These keep the blocks easy for both people and AI agents to read and edit.
 
 - Custom blocks are rendered by PHP (`render.php`) and store their content as
   attributes. They do not save HTML into the post.
-- A block that holds other blocks (`starterwp/menu`, `starterwp/menu-item`) saves only
-  those inner blocks, never markup of its own. It declares `allowedBlocks` or `parent`
-  in `block.json` and has its editor in `assets/editor.js`.
+- A block that holds other blocks (`starterwp/menu`, `starterwp/menu-item`,
+  `starterwp/slideshow`, `starterwp/carousel`) saves only those inner blocks, never
+  markup of its own. Its `render.php` prints `$content`, and its editor is in
+  `assets/editor.js`.
 - Every `block.json` has a clear `title` and `description`, typed attributes with
   defaults (and `enum` where only certain values are valid), and an `example`.
 - All content is present in the server-rendered HTML. Nothing a reader needs may
@@ -114,8 +115,8 @@ Where handlers live, one method per module:
   block with its look read from the old CSS; Max Mega Menu becomes core Navigation.
 
 Things a conversion cannot keep are written to the conversion notes, never dropped
-silently: custom bullet icons, carousels and sliders (they become galleries, quote lists
-or Query Loops), button icons, device frames, schema markup of how-to steps.
+silently: custom bullet icons, image and post carousels (they become galleries or Query
+Loops; testimonial sliders become the Carousel block), button icons, device frames, schema markup of how-to steps.
 
 `tests/module-parity.php` renders every module with Beaver Builder and with the converter
 and fails if Beaver Builder shows text the blocks do not. Run it, and
