@@ -47,3 +47,14 @@ wp swp export /tmp/export && python3 tests/check-export.py /tmp/export
 The first runs the resolver on `tests/fixtures/core-blocks.html` and compares with the
 expected values. The second checks a whole export: every piece of text, image and link on
 each rendered page must also be in that page's block data.
+
+## Module parity
+
+```
+wp eval-file tests/module-parity.php /tmp/parity
+node tests/validate-blocks.cjs --wp=/path/to/wordpress /tmp/parity
+```
+
+Needs Beaver Builder and the add-ons active on the throwaway site. For each registered
+module it fills the text fields with marker words, renders the module with Beaver Builder
+and with the converter, and fails if Beaver Builder shows a marker the blocks do not.

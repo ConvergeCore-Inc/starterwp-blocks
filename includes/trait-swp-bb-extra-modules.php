@@ -48,7 +48,7 @@ trait SWP_BB_Extra_Modules
             case 'fl-post-content':
                 return $this->block('core/post-content', ['layout' => ['type' => 'constrained']], '', [], '', true);
         }
-        return null;
+        return $this->core_module($type, $s);
     }
 
     /** Reports a module (or part of one) that could not be converted and returns a visible placeholder. */
@@ -369,6 +369,9 @@ trait SWP_BB_Extra_Modules
             }
             return $class;
         }
+        if ($this->fa_svg($class) !== '') {
+            return $class; // the Ultimate Addons icon font is installed, so the real icon is used
+        }
         $map = [
             'ua-icon-calendar-full' => 'far fa-calendar-alt', 'ua-icon-calendar' => 'far fa-calendar', 'ua-icon-video' => 'fas fa-video',
             'ua-icon-youtube' => 'fab fa-youtube', 'ua-icon-clock' => 'far fa-clock', 'ua-icon-envelope' => 'far fa-envelope',
@@ -606,6 +609,11 @@ trait SWP_BB_Extra_Modules
         }
         if (!in_array((string)($s['show_content'] ?? $s['show_excerpt'] ?? '1'), ['0', 'no'], true)) {
             $card[] = $this->block('core/post-excerpt', [], '', [], '', true);
+        }
+        $more = trim(wp_strip_all_tags((string)($s['more_link_text'] ?? $s['cta_text'] ?? '')));
+        $show = $type === 'blog-posts' ? ($s['cta_type'] ?? 'none') !== 'none' : !in_array((string)($s['show_more_link'] ?? '0'), ['0', 'no', ''], true);
+        if ($more !== '' && $show) {
+            $card[] = $this->block('core/read-more', ['content' => $more], '', [], '', true);
         }
 
         $columns = $type === 'blog-posts' ? (int)($s['post_per_grid'] ?? 3) : ((($s['layout'] ?? 'grid') === 'feed') ? 1 : (int)($s['post_columns'] ?? 3));
