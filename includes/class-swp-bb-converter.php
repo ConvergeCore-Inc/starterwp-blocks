@@ -11,6 +11,7 @@ defined('ABSPATH') || exit;
 final class SWP_BB_Converter
 {
     use SWP_BB_Extra_Modules;
+    use SWP_BB_Core_Modules;
 
     public const META_CONVERTED = '_swp_bb_converted';
     public const META_PREV_CONTENT = '_swp_bb_previous_content';
@@ -23,6 +24,9 @@ final class SWP_BB_Converter
     private array $globals;
     private string $context = 'page';
     private array $faCache = [];
+    /** @var array<string,array> children of each node in the layout being converted */
+    private array $tree = [];
+    private string $nodeId = '';
 
     public function __construct()
     {
@@ -75,6 +79,7 @@ final class SWP_BB_Converter
         $this->context = $context;
         $nodes = $this->nodes(get_post_meta($post_id, '_fl_builder_data', true));
         $kids = $this->children_map($nodes);
+        $this->tree = $kids;
         $blocks = [];
         foreach ($kids[''] ?? [] as $row) {
             if ($row['type'] === 'row') {
@@ -107,6 +112,29 @@ final class SWP_BB_Converter
         $this->report['blocks'] = substr_count($markup, '<!-- wp:');
         $this->report['notes'] = array_values(array_unique($this->report['notes']));
         return ['markup' => $markup, 'report' => $this->report];
+    }
+
+    /**
+     * Converts a single module from its settings, without a layout around it. Used by tests and tools.
+     *
+     * @param array $settings Module settings, including "type".
+     * @return array{markup:string,report:array}
+     */
+    public function convert_module(array $settings): array
+    {
+        $this->report = ['unconverted' => [], 'notes' => [], 'blocks' => 0];
+        $this->context = 'page';
+        $markup = $this->module(['node' => 'swp-test', 'type' => 'module', 'parent' => '', 'position' => 0, 'settings' => json_decode(wp_json_encode($settings), true) ?: []]);
+        $this->report['blocks'] = substr_count($markup, '<!-- wp:');
+        $this->report['notes'] = array_values(array_unique($this->report['notes']));
+        return ['markup' => $markup, 'report' => $this->report];
+    }
+
+    /** Whether there is a handler for a module type (as opposed to the "could not be converted" placeholder). */
+    public function handles(string $type): bool
+    {
+        $result = $this->convert_module(['type' => $type]);
+        return !in_array($type, $result['report']['unconverted'], true);
     }
 
     /** Converts and saves a post. Beaver Builder data is kept so it can be reverted. */
@@ -397,6 +425,7 @@ final class SWP_BB_Converter
     {
         $s = $m['settings'];
         $type = (string)($s['type'] ?? '');
+        $this->nodeId = (string)($m['node'] ?? '');
         $out = '';
         switch ($type) {
             case 'heading':
@@ -600,6 +629,7 @@ final class SWP_BB_Converter
     private function icon_module(array $s): string
     {
         $icon = $this->icon_block((string)($s['icon'] ?? ''), [
+            'label' => (string)($s['sr_text'] ?? ''),
             'size' => (int)($s['size'] ?? 30),
             'color' => $s['color'] ?? '',
             'background' => $s['bg_color'] ?? '',
@@ -632,7 +662,7 @@ final class SWP_BB_Converter
             if (!$service) {
                 $allSocial = false;
             }
-            $links[] = ['service' => $service, 'url' => (string)($it['link'] ?? ''), 'icon' => (string)($it['icon'] ?? '')];
+            $links[] = ['service' => $service, 'url' => (string)($it['link'] ?? ''), 'icon' => (string)($it['icon'] ?? ''), 'label' => (string)($it['sr_text'] ?? '')];
             $newTab = $newTab || ($it['link_target'] ?? '') === '_blank';
         }
         if (!$links) {
@@ -675,7 +705,7 @@ final class SWP_BB_Converter
         }
         $inner = [];
         foreach ($links as $l) {
-            $inner[] = $this->icon_block($l['icon'], ['size' => (int)($s['size'] ?? 24), 'color' => $s['icons_color'] ?? '', 'url' => $l['url'], 'newTab' => $newTab]);
+            $inner[] = $this->icon_block($l['icon'], ['size' => (int)($s['size'] ?? 24), 'color' => $s['icons_color'] ?? '', 'url' => $l['url'], 'newTab' => $newTab, 'label' => $l['label']]);
         }
         return $this->group(['layout' => ['type' => 'flex', 'flexWrap' => 'wrap'] + ($justify ? ['justifyContent' => $justify] : [])], [], [], [], $inner);
     }
@@ -790,7 +820,11 @@ final class SWP_BB_Converter
     private function testimonials_module(array $s): string
     {
         $items = [];
-        if (!empty($s['testimonial_author_no_slider']) || !empty($s['testimonial_description'])) {
+        // The module keeps both a single testimonial and a list; which one shows depends on its layout setting.
+        $layout = (string)($s['tetimonial_layout'] ?? $s['testimonial_layout'] ?? '');
+        $list = $this->list_setting($s['testimonials'] ?? []);
+        $single = !empty($s['testimonial_author_no_slider']) || !empty($s['testimonial_description']);
+        if ($single && ($layout === 'box' || ($layout === '' && !$list))) {
             $items[] = ['author' => (string)($s['testimonial_author_no_slider'] ?? ''), 'designation' => (string)($s['testimonial_designation_no_slider'] ?? ''),
                 'text' => (string)($s['testimonial_description'] ?? ''), 'rating' => (int)($s['box_rating'] ?? 5)];
         } else {
@@ -1324,6 +1358,9 @@ final class SWP_BB_Converter
         if (in_array($j, ['center', 'right'], true)) {
             $attrs['justify'] = $j;
         }
+        if (trim((string)($o['label'] ?? '')) !== '') {
+            $attrs['label'] = trim(wp_strip_all_tags((string)$o['label']));
+        }
         $url = trim((string)($o['url'] ?? ''));
         if ($url !== '' && $url !== '#') {
             $attrs['url'] = $url;
@@ -1533,9 +1570,35 @@ final class SWP_BB_Converter
         return [$style, $name];
     }
 
+    /** One named glyph of an SVG font file as a standalone SVG ('' when the file or glyph is missing). */
+    private function font_glyph_svg(string $file, string $glyph): string
+    {
+        static $fonts = [];
+        if (!isset($fonts[$file])) {
+            $fonts[$file] = is_readable($file) ? (string)file_get_contents($file) : '';
+        }
+        $xml = $fonts[$file];
+        if ($xml === '' || !preg_match('/<glyph\b[^>]*glyph-name="' . preg_quote($glyph, '/') . '"[^>]*>/', $xml, $g) || !preg_match('/\bd="([^"]+)"/', $g[0], $d)) {
+            return '';
+        }
+        $units = preg_match('/units-per-em="(\d+)"/', $xml, $u) ? (int)$u[1] : 1024;
+        $ascent = preg_match('/\bascent="(-?\d+)"/', $xml, $a) ? (int)$a[1] : $units;
+        $width = preg_match('/horiz-adv-x="(\d+)"/', $g[0], $w) ? (int)$w[1] : (preg_match('/<font\b[^>]*horiz-adv-x="(\d+)"/', $xml, $fw) ? (int)$fw[1] : $units);
+        return sprintf('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 %d %d"><path transform="translate(0 %d) scale(1 -1)" d="%s"/></svg>', $width, $units, $ascent, esc_attr($d[1]));
+    }
+
     /** Font Awesome icon → standalone SVG, from the copies of Font Awesome shipped with UABB or Beaver Builder. */
     public function fa_svg(string $class): string
     {
+        // Ultimate Addons' own icon font and WordPress Dashicons ship as SVG fonts with named glyphs.
+        if (preg_match('/\b(ua-icon|dashicons)-(?!before\b)([\w-]+)/', $class, $m)) {
+            $key = $m[1] . '/' . $m[2];
+            if (!isset($this->faCache[$key])) {
+                $file = $m[1] === 'ua-icon' ? WP_PLUGIN_DIR . '/bb-ultimate-addon/includes/icons/ultimate-icons/fonts/Ultimate-Icons.svg' : ABSPATH . WPINC . '/fonts/dashicons.svg';
+                $this->faCache[$key] = $this->font_glyph_svg($file, $m[2]);
+            }
+            return $this->faCache[$key];
+        }
         [$style, $name] = $this->fa_name($class);
         if ($name === '') {
             return '';

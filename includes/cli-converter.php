@@ -1,7 +1,7 @@
 <?php
 /**
  * WP-CLI: wp swp-bb list | preview <id> | convert <id>... [--all] | revert <id>... [--all] | themer <id> --slug=header --area=header
- *         wp swp-bb status | export <file> | finalize --backup=<file> | restore <file>
+ *         wp swp-bb coverage | status | export <file> | finalize --backup=<file> | restore <file>
  */
 
 defined('ABSPATH') || exit;
@@ -58,6 +58,46 @@ WP_CLI::add_command('swp-bb', new class {
     {
         $r = (new SWP_BB_Converter())->apply_themer_part((int)$args[0], (string)($assoc['slug'] ?? 'header'), (string)($assoc['area'] ?? 'header'));
         $r['ok'] ? WP_CLI::success('Template part #' . $r['id']) : WP_CLI::error($r['error'] ?? 'failed');
+    }
+
+    /**
+     * Lists every module type this site uses, how often, and whether the converter handles it.
+     *
+     * ## OPTIONS
+     *
+     * [--format=<format>]
+     * : table, csv or json. Default: table.
+     */
+    public function coverage($args, $assoc): void
+    {
+        global $wpdb;
+        $uses = [];
+        $pages = [];
+        $ids = $wpdb->get_col("SELECT pm.post_id FROM {$wpdb->postmeta} pm JOIN {$wpdb->posts} p ON p.ID = pm.post_id WHERE pm.meta_key = '_fl_builder_data' AND p.post_type <> 'revision' AND p.post_status <> 'trash'");
+        foreach ($ids as $id) {
+            $data = get_post_meta((int)$id, '_fl_builder_data', true);
+            foreach ((array)$data as $node) {
+                $node = json_decode(wp_json_encode($node), true);
+                if (($node['type'] ?? '') === 'module' && !empty($node['settings']['type'])) {
+                    $type = (string)$node['settings']['type'];
+                    $uses[$type] = ($uses[$type] ?? 0) + 1;
+                    $pages[$type][$id] = true;
+                }
+            }
+        }
+        arsort($uses);
+        $converter = new SWP_BB_Converter();
+        $rows = [];
+        $missing = 0;
+        foreach ($uses as $type => $count) {
+            $handled = $converter->handles($type);
+            $missing += $handled ? 0 : 1;
+            $rows[] = ['module' => $type, 'uses' => $count, 'layouts' => count($pages[$type]), 'converter' => $handled ? 'handled' : 'NOT HANDLED'];
+        }
+        WP_CLI\Utils\format_items($assoc['format'] ?? 'table', $rows, ['module', 'uses', 'layouts', 'converter']);
+        if (($assoc['format'] ?? 'table') === 'table') {
+            WP_CLI::log(sprintf('%d module types in %d layouts; %d not handled.', count($uses), count($ids), $missing));
+        }
     }
 
     /** Shows whether the site is ready to leave Beaver Builder, and what "finalize" would remove. */

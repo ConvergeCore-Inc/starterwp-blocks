@@ -87,22 +87,23 @@ These keep the blocks easy for both people and AI agents to read and edit.
 
 ## Module coverage
 
-Handled by the converter today: `heading`, `rich-text`, `photo`, `button`, `html`,
-`icon`, `icon-group`, `photo-gallery`, `gallery`, `content-slider`, `accordion`,
-`advanced-accordion`, `uabb-faq`, `adv-testimonials`, `uabb-wp-forms-styler`,
-`menu`, `uabb-advanced-menu`, `separator`, `uabb-separator`, `uabb-gravity-form`,
-`spacer-gap`, `list-icon`, `list`, `info-list`, `video`, `uabb-video`,
-`advanced-separator`, `cta`, `callout`, `image-icon`, `post-grid`, `blog-posts`,
-`fl-post-content`, `uabb-image-carousel`, `uabb-table`. Row top and bottom margins
-and column gutters are carried over.
+`docs/COVERAGE.md` lists every Beaver Builder, Beaver Themer and Ultimate Addons module
+with its status and plan. `wp swp-bb coverage` shows what a given site uses.
 
-New handlers go in `includes/trait-swp-bb-extra-modules.php`, one method per module,
-wired up in `extra_module()`.
+Where handlers live, one method per module:
 
-Known approximations, each reported in the conversion notes: icon lists and info
-lists lose their custom bullet icons, image carousels become galleries, post lists
-become Query Loops with a standard card, and button icons are dropped. Font Awesome
-6 icons with no Font Awesome 5 equivalent are reported as unconverted.
+- `includes/class-swp-bb-converter.php`: the original set, wired in `module()`.
+- `includes/trait-swp-bb-extra-modules.php`: wired in `extra_module()`.
+- `includes/trait-swp-bb-core-modules.php`: modules that map to core blocks, wired in
+  `core_module()`. Put new core mappings here.
+
+Things a conversion cannot keep are written to the conversion notes, never dropped
+silently: custom bullet icons, carousels and sliders (they become galleries, quote lists
+or Query Loops), button icons, device frames, schema markup of how-to steps.
+
+`tests/module-parity.php` renders every module with Beaver Builder and with the converter
+and fails if Beaver Builder shows text the blocks do not. Run it, and
+`tests/validate-blocks.cjs` on its output, for every handler you add or change.
 
 Before opening a pull request that touches the converter, run the checks in
 `tests/README.md`.
