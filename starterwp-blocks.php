@@ -2,17 +2,19 @@
 /**
  * Plugin Name:       StarterWP Blocks
  * Description:       Content slider, icon and copyright blocks, plus a Beaver Builder → blocks converter (Tools → Beaver Builder to Blocks).
- * Version:           1.1.1
+ * Version:           1.2.0
  * Requires at least: 6.6
  * Requires PHP:      7.4
  * Author:            Starter WP, Inc.
  * License:           GPL-2.0-or-later
+ * Update URI:        https://github.com/ConvergeCore-Inc/starterwp-blocks
  * Text Domain:       starterwp-blocks
  */
 
 defined('ABSPATH') || exit;
 
-define('SWP_BLOCKS_VERSION', '1.1.1');
+define('SWP_BLOCKS_VERSION', '1.2.0');
+define('SWP_BLOCKS_FILE', __FILE__);
 define('SWP_BLOCKS_DIR', __DIR__);
 define('SWP_BLOCKS_URL', plugin_dir_url(__FILE__));
 
@@ -49,6 +51,7 @@ function swp_blocks_kses_svg(string $svg): string
     return wp_kses($svg, $allowed);
 }
 
+require_once SWP_BLOCKS_DIR . '/includes/updater.php';
 require_once SWP_BLOCKS_DIR . '/includes/trait-swp-bb-extra-modules.php';
 require_once SWP_BLOCKS_DIR . '/includes/class-swp-bb-converter.php';
 if (is_admin()) {
