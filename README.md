@@ -26,6 +26,28 @@ wp swp-bb themer <id> --slug=header --area=header
 
 Activate the site's block theme before converting, so colours map to its palette.
 
+## Leaving Beaver Builder
+
+Converting keeps all Beaver Builder data, so pages can be restored. When the converted
+site is accepted, finish the migration at the bottom of Tools → Beaver Builder to Blocks,
+or with WP-CLI:
+
+```
+wp swp-bb status                                  # is the site ready, and what would be removed
+wp swp-bb finalize --backup=~/bb-backup.jsonl.gz  # write a backup, then remove the data
+wp swp-bb restore ~/bb-backup.jsonl.gz            # put a backup back
+```
+
+Finishing permanently removes the Beaver Builder layout data and undo data from every
+page and, unless you choose to keep them, saved templates, Themer layouts, Beaver
+Builder's settings and its cached files. Page content, template parts and everything else
+are left alone. It refuses to run while Beaver Builder pages are still unconverted unless
+forced. Afterwards the Tools page disappears and `revert` no longer works; the backup file
+is the way back. Keep the backup outside the web root: it contains page content.
+
+The Beaver Builder plugins themselves are not deactivated or deleted. Do that yourself
+once you have checked the site.
+
 ## Checking converted content
 
 `tools/validate-in-editor.py` opens the real block editor of a development copy of a site

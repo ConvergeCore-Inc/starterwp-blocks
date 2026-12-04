@@ -21,8 +21,13 @@ markup. Sites currently using or adopting it: Dash Construction, verge.io.
 
 ## Converter rules
 
-- Beaver Builder data (`_fl_builder_data` and related meta) is never modified.
+- Converting never modifies Beaver Builder data (`_fl_builder_data` and related meta).
 - Every conversion must be revertible with `wp swp-bb revert`.
+- The only code that removes Beaver Builder data is the finish step in
+  `includes/class-swp-bb-cleanup.php` ("Leave Beaver Builder", `wp swp-bb finalize`).
+  It runs only when a person confirms it, refuses while pages are unconverted unless
+  forced, and everything it removes must be covered by `export` and come back with
+  `restore`. If you add a kind of data to remove, add it to both.
 - A module the converter cannot handle is reported and replaced with a visible
   placeholder. Content is never dropped silently.
 - Output must be the markup the block editor itself would save. If the editor would
