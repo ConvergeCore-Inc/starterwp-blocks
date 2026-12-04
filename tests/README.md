@@ -87,3 +87,14 @@ node tests/validate-blocks.cjs --wp=/path/to/wordpress /tmp/html-modules
 
 Converts every Beaver Builder HTML module on the site and fails if any text was lost or
 reordered. Add `content` as a second argument to test that mode.
+
+## Menu shortcodes
+
+```
+wp eval-file tests/check-menu-shortcode.php /tmp/menu
+node tests/validate-blocks.cjs --wp=/path/to/wordpress /tmp/menu
+```
+
+Builds a mega menu the way UberMenu stores one (rows, columns, custom content, a segment,
+an automatic post list), converts its shortcode and checks the Navigation block. The
+temporary menus are removed afterwards. UberMenu itself does not need to be installed.

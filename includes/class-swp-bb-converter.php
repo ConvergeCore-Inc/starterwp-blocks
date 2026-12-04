@@ -14,6 +14,7 @@ final class SWP_BB_Converter
     use SWP_BB_Core_Modules;
     use SWP_BB_Themer;
     use SWP_BB_Html;
+    use SWP_BB_Menus;
 
     public const META_CONVERTED = '_swp_bb_converted';
     public const META_PREV_CONTENT = '_swp_bb_previous_content';

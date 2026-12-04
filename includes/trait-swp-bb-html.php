@@ -21,11 +21,15 @@ trait SWP_BB_Html
     {
         /** How far to convert hand-written HTML into blocks: "lossless", "content" or "off". */
         $this->htmlMode = (string)apply_filters('swp_bb_html_conversion', 'lossless');
+        $menu = $this->menu_shortcode($html);
+        if ($menu !== null) {
+            return $menu;
+        }
         if ($this->htmlMode === 'off' || stripos($html, '<script') !== false || stripos($html, '<body') !== false) {
             return $this->block('core/html', [], $html);
         }
         if (preg_match('/^\[[a-z][\w-]*(\s[^\]]*)?\]$/i', $html)) {
-            return $this->block('core/shortcode', [], $html);
+            return $this->menu_shortcode($html) ?? $this->block('core/shortcode', [], $html);
         }
         $doc = new DOMDocument();
         $previous = libxml_use_internal_errors(true);

@@ -107,6 +107,7 @@ Where handlers live, one method per module:
   `core_module()`. Put new core mappings here.
 - `includes/trait-swp-bb-themer.php`: Themer modules, field connections, layouts.
 - `includes/trait-swp-bb-html.php`: hand-written HTML modules.
+- `includes/trait-swp-bb-menus.php`: menu-plugin shortcodes (UberMenu, Max Mega Menu).
 
 Things a conversion cannot keep are written to the conversion notes, never dropped
 silently: custom bullet icons, carousels and sliders (they become galleries, quote lists
