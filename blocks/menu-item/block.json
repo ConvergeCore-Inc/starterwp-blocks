@@ -1,0 +1,22 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "starterwp/menu-item",
+	"title": "Mega Menu Item",
+	"category": "theme",
+	"icon": "menu-alt",
+	"description": "One item of a Mega Menu: a label, an optional link, and an optional panel made of the blocks placed inside it.",
+	"textdomain": "starterwp-blocks",
+	"parent": [ "starterwp/menu" ],
+	"attributes": {
+		"label": { "type": "string", "default": "" },
+		"url": { "type": "string", "default": "" },
+		"newTab": { "type": "boolean", "default": false }
+	},
+	"example": {
+		"attributes": { "label": "Products", "url": "https://example.org/products/" }
+	},
+	"supports": { "html": false, "reusable": false },
+	"editorScript": "swp-blocks-editor",
+	"render": "file:./render.php"
+}

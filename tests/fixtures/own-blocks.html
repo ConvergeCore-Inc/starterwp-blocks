@@ -33,3 +33,19 @@
 <!-- wp:starterwp/hotspots {"imageUrl":"https://example.org/p.jpg","markers":[{"x":20,"y":30,"title":"Door","text":"Front door"}]} /-->
 
 <!-- wp:starterwp/rotating-text {"prefix":"We build","phrases":["websites","stores"],"suffix":"for you"} /-->
+
+<!-- wp:starterwp/menu {"label":"Main","uppercase":true} -->
+<!-- wp:starterwp/menu-item {"label":"Plain link","url":"https://example.org/plain"} /-->
+
+<!-- wp:starterwp/menu-item {"label":"With a panel"} -->
+<!-- wp:group {"className":"swp-menu-card"} -->
+<div class="wp-block-group swp-menu-card"><!-- wp:paragraph -->
+<p><a href="https://example.org/panel-link">Panel link</a></p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>Panel description</p>
+<!-- /wp:paragraph --></div>
+<!-- /wp:group -->
+<!-- /wp:starterwp/menu-item -->
+<!-- /wp:starterwp/menu -->

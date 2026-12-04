@@ -1,0 +1,40 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "starterwp/menu",
+	"title": "Mega Menu",
+	"category": "theme",
+	"icon": "menu",
+	"description": "A navigation bar. Each item can open a panel that holds any blocks: columns of links with icons and descriptions, a list of recent posts, an image.",
+	"textdomain": "starterwp-blocks",
+	"allowedBlocks": [ "starterwp/menu-item" ],
+	"attributes": {
+		"label": { "type": "string", "default": "Menu" },
+		"justify": { "type": "string", "enum": [ "left", "center", "right", "space-between" ], "default": "left" },
+		"fontSize": { "type": "string", "default": "" },
+		"fontWeight": { "type": "string", "enum": [ "", "400", "500", "600", "700" ], "default": "" },
+		"uppercase": { "type": "boolean", "default": false },
+		"textColor": { "type": "string", "default": "" },
+		"activeTextColor": { "type": "string", "default": "" },
+		"activeBackground": { "type": "string", "default": "" },
+		"barBackground": { "type": "string", "default": "" },
+		"panelBackground": { "type": "string", "default": "" },
+		"panelTextColor": { "type": "string", "default": "" },
+		"panelBorder": { "type": "string", "default": "" },
+		"panelRadius": { "type": "string", "default": "" },
+		"panelPadding": { "type": "string", "default": "" },
+		"accentColor": { "type": "string", "default": "" }
+	},
+	"example": {
+		"attributes": { "uppercase": true, "fontWeight": "700", "activeBackground": "#000000", "activeTextColor": "#ffffff" },
+		"innerBlocks": [
+			{ "name": "starterwp/menu-item", "attributes": { "label": "Products", "url": "https://example.org/products/" } },
+			{ "name": "starterwp/menu-item", "attributes": { "label": "Company", "url": "https://example.org/company/" } }
+		]
+	},
+	"supports": { "html": false, "anchor": true, "align": [ "wide", "full" ], "spacing": { "margin": true } },
+	"editorScript": "swp-blocks-editor",
+	"style": "file:./style.css",
+	"viewScript": "file:./view.js",
+	"render": "file:./render.php"
+}

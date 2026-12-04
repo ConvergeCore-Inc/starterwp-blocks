@@ -30,8 +30,10 @@ foreach (glob(dirname(__DIR__) . '/blocks/*/block.json') as $file) {
         }
     }
     $attrs = (array)($meta['example']['attributes'] ?? []);
+    // A block that holds other blocks is rendered with the inner blocks of its example.
+    $inner = array_map(static fn($b) => ['blockName' => $b['name'], 'attrs' => (array)($b['attributes'] ?? []), 'innerBlocks' => [], 'innerHTML' => '', 'innerContent' => []], (array)($meta['example']['innerBlocks'] ?? []));
     $before = count($notices);
-    $html = render_block(['blockName' => $meta['name'], 'attrs' => $attrs, 'innerBlocks' => [], 'innerHTML' => '', 'innerContent' => []]);
+    $html = render_block(['blockName' => $meta['name'], 'attrs' => $attrs, 'innerBlocks' => $inner, 'innerHTML' => '', 'innerContent' => array_fill(0, count($inner), null)]);
     $empty = render_block(['blockName' => $meta['name'], 'attrs' => [], 'innerBlocks' => [], 'innerHTML' => '', 'innerContent' => []]);
     if (count($notices) > $before) {
         $problems[] = 'PHP notice: ' . implode('; ', array_slice($notices, $before, 2));

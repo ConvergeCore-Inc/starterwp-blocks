@@ -87,3 +87,19 @@ node tests/validate-blocks.cjs --wp=/path/to/wordpress /tmp/html-modules
 
 Converts every Beaver Builder HTML module on the site and fails if any text was lost or
 reordered. Add `content` as a second argument to test that mode.
+
+## Menu shortcodes
+
+```
+wp eval-file tests/check-menu-shortcode.php /tmp/menu
+node tests/validate-blocks.cjs --wp=/path/to/wordpress /tmp/menu
+```
+
+Builds a mega menu the way UberMenu stores one (icons, custom content, rows, columns, a
+segment, an automatic post list), converts its shortcode and checks the Mega Menu block:
+its markup, its look read from a stylesheet, its rendering, export and eject. Everything
+it creates is removed afterwards. UberMenu itself does not need to be installed.
+
+Icons that exist only in a newer or paid icon set are converted when the set's `svgs`
+folder is in `wp-content/uploads/fontawesome/` (or named with the
+`swp_bb_icon_svg_folders` filter); otherwise each one is reported as unconverted.

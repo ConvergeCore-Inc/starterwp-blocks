@@ -1,0 +1,49 @@
+/* Mega Menu. Colours and sizes come from the block's settings as custom properties on .swp-menu. */
+.swp-menu { position: relative; background: var(--swp-menu-background, transparent); line-height: 1.3; }
+.swp-menu__list { display: flex; flex-wrap: wrap; list-style: none; margin: 0; padding: 0; }
+.swp-menu.is-justify-center .swp-menu__list { justify-content: center; }
+.swp-menu.is-justify-right .swp-menu__list { justify-content: flex-end; }
+.swp-menu.is-justify-space-between .swp-menu__list { justify-content: space-between; }
+.swp-menu__item { margin: 0; }
+.swp-menu__link {
+	display: flex; align-items: center; gap: 0.45em; box-sizing: border-box; height: 100%; padding: 15px 20px; margin: 0;
+	border: 0; border-radius: 0; background: none; cursor: pointer; text-decoration: none; font-family: inherit; line-height: inherit;
+	color: var(--swp-menu-color, inherit); font-size: var(--swp-menu-font-size, inherit);
+	font-weight: var(--swp-menu-font-weight, inherit); text-transform: var(--swp-menu-transform, none);
+}
+span.swp-menu__link { cursor: default; }
+.swp-menu__chevron { flex: none; }
+.swp-menu__item.has-panel > .swp-menu__link { padding-right: 9px; gap: 6px; }
+.swp-menu__item:hover > .swp-menu__link,
+.swp-menu__item:focus-within > .swp-menu__link,
+.swp-menu__item.is-open > .swp-menu__link,
+.swp-menu__link[aria-current="page"] {
+	color: var(--swp-menu-active-color, var(--swp-menu-color, inherit));
+	background: var(--swp-menu-active-background, transparent);
+}
+.swp-menu__link:focus-visible { outline: 2px solid currentColor; outline-offset: -2px; }
+.swp-menu__panel {
+	display: none; position: absolute; z-index: 50; top: 100%; left: 0; right: 0; box-sizing: border-box;
+	padding: var(--swp-menu-panel-padding, 0); border: var(--swp-menu-panel-border, 0); border-radius: var(--swp-menu-panel-radius, 0);
+	background: var(--swp-menu-panel-background, #fff); color: var(--swp-menu-panel-color, inherit);
+	box-shadow: 0 0 20px rgba(0, 0, 0, 0.15); text-align: left; font-size: var(--swp-menu-font-size, inherit);
+}
+.swp-menu__item:hover > .swp-menu__panel,
+.swp-menu__item.is-open > .swp-menu__panel,
+.swp-menu:not(.is-js) .swp-menu__item:focus-within > .swp-menu__panel { display: block; }
+/* With the script running, it decides which panel is open (hover with a short delay, tap, keyboard). */
+.swp-menu.is-js .swp-menu__item:not(.is-open) > .swp-menu__panel { display: none; }
+.swp-menu__panel a { color: inherit; text-decoration: inherit; }
+.swp-menu__panel a:hover, .swp-menu__panel a:focus-visible { text-decoration: underline; }
+.swp-menu__panel .wp-block-starterwp-icon { color: var(--swp-menu-accent, currentColor); }
+.swp-menu__toggle { display: none; align-items: center; gap: 0.6em; padding: 12px 20px; border: 0; background: none; cursor: pointer; font: inherit; color: var(--swp-menu-color, inherit); text-transform: var(--swp-menu-transform, none); font-weight: var(--swp-menu-font-weight, inherit); }
+
+@media (max-width: 959px) {
+	.swp-menu__list { flex-direction: column; }
+	.swp-menu__link { width: 100%; justify-content: space-between; text-align: left; }
+	.swp-menu__panel { display: block; position: static; box-shadow: none; border-radius: 0; }
+	.swp-menu__panel .is-layout-grid { grid-template-columns: 1fr; }
+	.swp-menu__panel .is-layout-grid > * { grid-column: auto; }
+	.swp-menu.is-js .swp-menu__toggle:not([hidden]) { display: flex; }
+	.swp-menu.is-js:not(.is-expanded) .swp-menu__list { display: none; }
+}
