@@ -1,0 +1,8 @@
+{
+  "name": "starterwp-blocks-tests",
+  "private": true,
+  "description": "Development-only tools for checking converter output. Not shipped with the plugin.",
+  "dependencies": {
+    "jsdom": "^26.0.0"
+  }
+}

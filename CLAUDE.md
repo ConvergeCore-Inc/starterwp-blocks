@@ -55,13 +55,22 @@ These keep the blocks easy for both people and AI agents to read and edit.
 Handled by the converter today: `heading`, `rich-text`, `photo`, `button`, `html`,
 `icon`, `icon-group`, `photo-gallery`, `gallery`, `content-slider`, `accordion`,
 `advanced-accordion`, `uabb-faq`, `adv-testimonials`, `uabb-wp-forms-styler`,
-`menu`, `uabb-advanced-menu`, `separator`, `uabb-separator`.
+`menu`, `uabb-advanced-menu`, `separator`, `uabb-separator`, `uabb-gravity-form`,
+`spacer-gap`, `list-icon`, `list`, `info-list`, `video`, `uabb-video`,
+`advanced-separator`, `cta`, `callout`, `image-icon`, `post-grid`, `blog-posts`,
+`fl-post-content`, `uabb-image-carousel`, `uabb-table`. Row top and bottom margins
+and column gutters are carried over.
 
-Needed for verge.io and not yet handled: `uabb-gravity-form`, `spacer-gap`,
-`list-icon`, `list`, `info-list`, `video`, `uabb-video`, `advanced-separator`,
-`cta`, `callout`, `image-icon`, `post-grid`, `blog-posts`, `fl-post-content`,
-`uabb-image-carousel`, `uabb-table`. Row and column margins are also not carried
-over yet.
+New handlers go in `includes/trait-swp-bb-extra-modules.php`, one method per module,
+wired up in `extra_module()`.
 
-If you start on any of these, say so in your pull request title so two sessions do
+Known approximations, each reported in the conversion notes: icon lists and info
+lists lose their custom bullet icons, image carousels become galleries, post lists
+become Query Loops with a standard card, and button icons are dropped. Font Awesome
+6 icons with no Font Awesome 5 equivalent are reported as unconverted.
+
+Before opening a pull request that touches the converter, run the checks in
+`tests/README.md`.
+
+If you start on a new module handler, say so in your pull request title so two sessions do
 not build the same handler.
