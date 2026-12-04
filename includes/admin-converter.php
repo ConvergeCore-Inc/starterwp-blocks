@@ -39,6 +39,11 @@ add_action('admin_post_swp_bb_action', static function () {
                 $type = (string)get_post_meta($id, '_fl_theme_layout_type', true);
                 $slug = in_array($type, ['header', 'footer'], true) ? $type : sanitize_title(get_the_title($id));
                 $area = in_array($type, ['header', 'footer'], true) ? $type : 'uncategorized';
+                if (!in_array($type, ['header', 'footer', 'part'], true)) {
+                    $r = $converter->apply_themer_template($id);
+                    $msgs[] = sprintf('%s → template "%s": %s', get_the_title($id), $r['slug'] ?? '', $r['ok'] ? 'saved. ' . implode(' ', $r['report']['notes']) . ($r['report']['unconverted'] ? ' Not converted: ' . implode(', ', array_unique($r['report']['unconverted'])) : '') : 'FAILED — ' . ($r['error'] ?? ''));
+                    continue;
+                }
                 $r = $converter->apply_themer_part($id, $slug, $area);
                 $msgs[] = sprintf('%s → template part "%s": %s', get_the_title($id), $slug, $r['ok'] ? 'saved' : 'FAILED — ' . ($r['error'] ?? ''));
             }
@@ -140,7 +145,7 @@ function swp_bb_finish_section(): void
         echo '<li>' . $warn . esc_html(sprintf(__('Themer headers, footers or parts with no template part yet: %s', 'starterwp-blocks'), $names($s['parts_missing']))) . '</li>'; // phpcs:ignore
     }
     if ($s['layouts_other']) {
-        echo '<li>' . $warn . esc_html(sprintf(__('Themer layouts that must be rebuilt as block templates by hand (check that you have): %s', 'starterwp-blocks'), $names($s['layouts_other']))) . '</li>'; // phpcs:ignore
+        echo '<li>' . $warn . esc_html(sprintf(__('Themer layouts with no block template yet: %s', 'starterwp-blocks'), $names($s['layouts_other']))) . '</li>'; // phpcs:ignore
     }
     if (!$s['block_theme']) {
         echo '<li>' . $warn . esc_html__('The active theme is not a block theme.', 'starterwp-blocks') . '</li>'; // phpcs:ignore
@@ -249,7 +254,8 @@ function swp_bb_admin_page(): void
             if (in_array($type, ['header', 'footer', 'part'], true)) {
                 echo $form('themer', [$l->ID], $part ? __('Re-create template part', 'starterwp-blocks') : __('Create template part', 'starterwp-blocks'), $isBlockTheme ? 'button' : 'button disabled'); // phpcs:ignore
             } else {
-                echo '<em>' . esc_html__('Rebuild as a block template', 'starterwp-blocks') . '</em>';
+                $template = (int)get_post_meta($l->ID, '_swp_bb_template', true);
+                echo $form('themer', [$l->ID], $template ? __('Re-create block template', 'starterwp-blocks') : sprintf(__('Create block template "%s"', 'starterwp-blocks'), SWP_BB_Converter::themer_template_target($l->ID)['slug']), $isBlockTheme ? 'button' : 'button disabled'); // phpcs:ignore
             }
             echo '</td></tr>';
         }

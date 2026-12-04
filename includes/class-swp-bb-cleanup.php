@@ -78,7 +78,10 @@ final class SWP_BB_Cleanup
                     $partsMissing[] = $layout;
                 }
             } else {
-                $layoutsOther[] = $layout;
+                $template = (int)get_post_meta($layout->ID, '_swp_bb_template', true);
+                if (!$template || get_post_type($template) !== 'wp_template') {
+                    $layoutsOther[] = $layout;
+                }
             }
         }
 

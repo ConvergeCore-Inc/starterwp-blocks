@@ -15,7 +15,7 @@ WP_CLI::add_command('swp-bb', new class {
             $rows[] = ['ID' => $p->ID, 'type' => $p->post_type, 'title' => $p->post_title, 'converted' => get_post_meta($p->ID, SWP_BB_Converter::META_CONVERTED, true) ? 'yes' : 'no'];
         }
         foreach (SWP_BB_Converter::themer_layouts() as $l) {
-            $rows[] = ['ID' => $l->ID, 'type' => 'themer:' . get_post_meta($l->ID, '_fl_theme_layout_type', true), 'title' => $l->post_title, 'converted' => get_post_meta($l->ID, '_swp_bb_template_part', true) ? 'yes' : 'no'];
+            $rows[] = ['ID' => $l->ID, 'type' => 'themer:' . get_post_meta($l->ID, '_fl_theme_layout_type', true), 'title' => $l->post_title, 'converted' => get_post_meta($l->ID, '_swp_bb_template', true) || get_post_meta($l->ID, '_swp_bb_template_part', true) ? 'yes' : 'no'];
         }
         WP_CLI\Utils\format_items('table', $rows, ['ID', 'type', 'title', 'converted']);
     }
@@ -56,7 +56,24 @@ WP_CLI::add_command('swp-bb', new class {
     /** Converts a Themer layout into a template part: wp swp-bb themer 185 --slug=header --area=header */
     public function themer($args, $assoc): void
     {
-        $r = (new SWP_BB_Converter())->apply_themer_part((int)$args[0], (string)($assoc['slug'] ?? 'header'), (string)($assoc['area'] ?? 'header'));
+        $id = (int)$args[0];
+        $type = (string)get_post_meta($id, '_fl_theme_layout_type', true);
+        if (!in_array($type, ['header', 'footer', 'part'], true)) {
+            // Singular, archive, search and 404 layouts become block templates. --slug overrides the template name.
+            $r = (new SWP_BB_Converter())->apply_themer_template($id, isset($assoc['slug']) ? (string)$assoc['slug'] : null);
+            if (!$r['ok']) {
+                WP_CLI::error($r['error'] ?? 'failed');
+            }
+            foreach ($r['report']['notes'] as $n) {
+                WP_CLI::log('note: ' . $n);
+            }
+            if ($r['report']['unconverted']) {
+                WP_CLI::warning('Not converted: ' . implode(', ', array_unique($r['report']['unconverted'])));
+            }
+            WP_CLI::success(sprintf('Template "%s" (#%d)', $r['slug'], $r['id']));
+            return;
+        }
+        $r = (new SWP_BB_Converter())->apply_themer_part($id, (string)($assoc['slug'] ?? ($type === 'part' ? sanitize_title(get_the_title($id)) : $type)), (string)($assoc['area'] ?? ($type === 'part' ? 'uncategorized' : $type)));
         $r['ok'] ? WP_CLI::success('Template part #' . $r['id']) : WP_CLI::error($r['error'] ?? 'failed');
     }
 
@@ -119,7 +136,7 @@ WP_CLI::add_command('swp-bb', new class {
             WP_CLI::log(sprintf('  Themer layout with no template part yet: #%d %s', $p->ID, $p->post_title));
         }
         foreach ($s['layouts_other'] as $p) {
-            WP_CLI::log(sprintf('  Themer layout to rebuild as a block template: #%d %s (%s)', $p->ID, $p->post_title, get_post_meta($p->ID, '_fl_theme_layout_type', true)));
+            WP_CLI::log(sprintf('  Themer layout with no block template yet: #%d %s (%s)', $p->ID, $p->post_title, get_post_meta($p->ID, '_fl_theme_layout_type', true)));
         }
         if (!$s['block_theme']) {
             WP_CLI::log('  The active theme is not a block theme.');

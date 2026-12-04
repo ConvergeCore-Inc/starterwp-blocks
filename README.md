@@ -22,7 +22,8 @@ wp swp-bb list                 # Beaver Builder content and whether it is conver
 wp swp-bb preview <id>         # print the block markup for one layout, save nothing
 wp swp-bb convert <id>...      # convert specific posts (or --all)
 wp swp-bb revert <id>...       # restore posts to Beaver Builder (or --all)
-wp swp-bb themer <id> --slug=header --area=header
+wp swp-bb themer <id>           # header/footer/part → template part; other layouts → block template
+wp swp-bb coverage              # which modules this site uses and whether each is handled
 ```
 
 Activate the site's block theme before converting, so colours map to its palette.
