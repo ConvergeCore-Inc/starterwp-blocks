@@ -16,6 +16,8 @@ final class SWP_Eject
     /** @var string[] notes for the post being converted */
     private array $notes = [];
     private ?WP_Post $post = null;
+    /** The content being converted, for blocks that read the rest of the page (the table of contents). */
+    private string $content = '';
 
     // ---------------------------------------------------------------- markup helpers (what the editor would save)
 
@@ -134,7 +136,7 @@ final class SWP_Eject
                 $min = max(1, (int)($a['minLevel'] ?? 2));
                 $max = max($min, (int)($a['maxLevel'] ?? 3));
                 $links = [];
-                foreach (swp_blocks_headings($this->post ? $this->post->post_content : '') as $heading) {
+                foreach (swp_blocks_headings($this->content) as $heading) {
                     if ($heading['level'] >= $min && $heading['level'] <= $max) {
                         $links[] = '<a href="#' . esc_attr($heading['id']) . '">' . esc_html($heading['text']) . '</a>';
                     }
@@ -171,6 +173,7 @@ final class SWP_Eject
     {
         $this->notes = [];
         $this->post = $post;
+        $this->content = $content;
         $changed = 0;
         // Headings a table of contents links to need their id written into the heading itself.
         if (strpos($content, '<!-- wp:starterwp/toc') !== false) {
