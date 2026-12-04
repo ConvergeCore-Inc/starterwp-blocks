@@ -23,6 +23,31 @@
 		"transition": { "type": "string", "enum": [ "slide", "fade" ], "default": "slide" },
 		"overlayOpacity": { "type": "number", "default": 0 }
 	},
+	"example": {
+		"attributes": {
+			"height": 320,
+			"autoplay": false,
+			"arrows": true,
+			"dots": true,
+			"slides": [
+				{
+					"url": "https://s.w.org/images/core/5.3/MtBlanc1.jpg",
+					"alt": "",
+					"title": "Your next project starts here",
+					"text": "Photo slides with a title, text and a link.",
+					"textColor": "#ffffff",
+					"position": "left"
+				},
+				{
+					"url": "https://s.w.org/images/core/5.3/Sediment.jpg",
+					"alt": "",
+					"title": "Second slide",
+					"textColor": "#ffffff",
+					"position": "left"
+				}
+			]
+		}
+	},
 	"supports": {
 		"align": [ "wide", "full" ],
 		"anchor": true,

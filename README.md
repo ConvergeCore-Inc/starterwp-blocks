@@ -26,6 +26,18 @@ wp swp-bb themer <id> --slug=header --area=header
 
 Activate the site's block theme before converting, so colours map to its palette.
 
+## Checking converted content
+
+`tools/validate-in-editor.py` opens the real block editor of a development copy of a site
+and reports any block the editor would flag as invalid or not recognise:
+
+```
+pip install playwright && playwright install chromium
+WP_USER=admin WP_PASS='...' python3 tools/validate-in-editor.py https://site.test [--ids 3,8] [--insecure]
+```
+
+Run it after converting. Anything it reports is a converter bug (see `CLAUDE.md`).
+
 ## Contributing
 
 See `CLAUDE.md`. It applies to people and to AI sessions alike.
