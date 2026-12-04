@@ -1,7 +1,7 @@
 # Module coverage
 
 Every module type in Beaver Builder 2.10.2, Beaver Themer 1.5.2.4 and Ultimate Addons 1.37.9, and what the converter does with it.
-**73 of 177 handled.** Generated from the plugin folders; `wp swp-bb coverage` shows the same for the modules a site actually uses.
+**85 of 177 handled.** Generated from the plugin folders; `wp swp-bb coverage` shows the same for the modules a site actually uses.
 
 ## Beaver Builder (28 of 42 handled)
 
@@ -50,25 +50,25 @@ Every module type in Beaver Builder 2.10.2, Beaver Themer 1.5.2.4 and Ultimate A
 | `widget` | Planned | Legacy Widget block or placeholder |
 | `woocommerce` | Planned | That plugin's own blocks, when a site needs it |
 
-## Beaver Themer (1 of 15 handled)
+## Beaver Themer (13 of 15 handled)
 
 | Module | Status | Plan |
 |---|---|---|
-| `fl-archive-description` | Planned | Core post and archive blocks |
-| `fl-archive-title` | Planned | Core post and archive blocks |
+| `fl-archive-description` | Handled |  |
+| `fl-archive-title` | Handled |  |
 | `fl-attached-images` | Planned | Gallery |
-| `fl-author-bio` | Planned | Core post and archive blocks |
-| `fl-comments` | Planned | Core post and archive blocks |
-| `fl-featured-image` | Planned | Core post and archive blocks |
-| `fl-post-columns` | Planned | Query Loop |
+| `fl-author-bio` | Handled |  |
+| `fl-comments` | Handled |  |
+| `fl-featured-image` | Handled |  |
+| `fl-post-columns` | Handled |  |
 | `fl-post-content` | Handled |  |
 | `fl-post-gallery` | Planned | Gallery |
-| `fl-post-info` | Planned | Core post and archive blocks |
-| `fl-post-list` | Planned | Query Loop |
-| `fl-post-masonry` | Planned | Query Loop |
-| `fl-post-navigation` | Planned | Core post and archive blocks |
-| `fl-post-title` | Planned | Core post and archive blocks |
-| `loop` | Planned | Query Loop |
+| `fl-post-info` | Handled |  |
+| `fl-post-list` | Handled |  |
+| `fl-post-masonry` | Handled |  |
+| `fl-post-navigation` | Handled |  |
+| `fl-post-title` | Handled |  |
+| `loop` | Handled |  |
 
 ## Beaver Themer add-ons (WooCommerce, Events Calendar, BigCommerce, EDD) (0 of 46 handled)
 

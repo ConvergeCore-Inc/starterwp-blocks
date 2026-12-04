@@ -12,6 +12,7 @@ final class SWP_BB_Converter
 {
     use SWP_BB_Extra_Modules;
     use SWP_BB_Core_Modules;
+    use SWP_BB_Themer;
 
     public const META_CONVERTED = '_swp_bb_converted';
     public const META_PREV_CONTENT = '_swp_bb_previous_content';
@@ -109,6 +110,12 @@ final class SWP_BB_Converter
             }
         }
         $markup = implode("\n\n", $blocks);
+        // Themer shortcodes left in the text only work while Themer is active. Say so.
+        if (preg_match_all('/\[wpbb(?:-if)? ([a-z_]+:[a-z_]+)/', $markup, $left)) {
+            foreach (array_unique($left[1]) as $tag) {
+                $this->report['unconverted'][] = 'field connection shortcode [wpbb ' . $tag . ']';
+            }
+        }
         $this->report['blocks'] = substr_count($markup, '<!-- wp:');
         $this->report['notes'] = array_values(array_unique($this->report['notes']));
         return ['markup' => $markup, 'report' => $this->report];
@@ -426,6 +433,10 @@ final class SWP_BB_Converter
         $s = $m['settings'];
         $type = (string)($s['type'] ?? '');
         $this->nodeId = (string)($m['node'] ?? '');
+        $connected = $this->connected($type, $s);
+        if ($connected !== null) {
+            return !empty($s['responsive_display']) ? $this->wrap_visibility($connected, (string)$s['responsive_display']) : $connected;
+        }
         $out = '';
         switch ($type) {
             case 'heading':

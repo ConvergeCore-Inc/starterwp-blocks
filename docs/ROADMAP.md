@@ -35,7 +35,7 @@ Stages 2 and 3 share one format (`docs/portable-format.md`), so a front end buil
 | 3 | Astro reference front end that rebuilds a site from an export | |
 | 4 | Coverage manifest (`docs/COVERAGE.md`), `wp swp-bb coverage`, per-module parity test | Done |
 | 5 | Core-block mappings for the remaining Beaver Builder and Ultimate Addons modules | Done |
-| 6 | Themer: post modules, layouts to block templates, field connections | |
+| 6 | Themer: post modules, layouts to block templates, field connections | Done, except connections to custom fields and inline `[wpbb …]` shortcodes, which are reported |
 | 7 | Custom blocks: carousel, counter, progress bar, countdown, map, share buttons, star rating, table of contents | |
 | 8 | Custom blocks: modal, hover card, before/after, hotspots, rotating text (timeline is now a core composition) | |
 | 9 | Row and column features; saved rows to synced patterns | |

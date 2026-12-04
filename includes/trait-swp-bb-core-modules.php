@@ -108,7 +108,7 @@ trait SWP_BB_Core_Modules
                 $id = (int)preg_replace('/\D+/', '', (string)($s['block_id'] ?? ''));
                 return $id && get_post_type($id) === 'wp_block' ? $this->block('core/block', ['ref' => $id], '', [], '', true) : '';
         }
-        return null;
+        return $this->themer_module($type, $s);
     }
 
     // ================================================================================================ small helpers
