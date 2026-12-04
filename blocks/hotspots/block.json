@@ -1,0 +1,66 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "starterwp/hotspots",
+	"title": "Image Hotspots",
+	"category": "media",
+	"icon": "location",
+	"description": "An image with numbered markers. Each marker links to its note in a list below the image.",
+	"textdomain": "starterwp-blocks",
+	"attributes": {
+		"imageUrl": {
+			"type": "string",
+			"default": ""
+		},
+		"imageAlt": {
+			"type": "string",
+			"default": ""
+		},
+		"markers": {
+			"type": "array",
+			"default": [],
+			"items": {
+				"type": "object",
+				"properties": {
+					"x": {
+						"type": "number"
+					},
+					"y": {
+						"type": "number"
+					},
+					"title": {
+						"type": "string"
+					},
+					"text": {
+						"type": "string"
+					},
+					"url": {
+						"type": "string"
+					}
+				}
+			}
+		}
+	},
+	"example": {
+		"attributes": {
+			"markers": [
+				{
+					"x": 30,
+					"y": 40,
+					"title": "First point",
+					"text": "What is here."
+				}
+			]
+		}
+	},
+	"supports": {
+		"html": false,
+		"anchor": true,
+		"spacing": {
+			"margin": true
+		}
+	},
+	"editorScript": "swp-blocks-editor",
+	"render": "file:./render.php",
+	"style": "file:./style.css"
+}

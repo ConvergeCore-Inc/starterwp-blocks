@@ -36,8 +36,8 @@ Stages 2 and 3 share one format (`docs/portable-format.md`), so a front end buil
 | 4 | Coverage manifest (`docs/COVERAGE.md`), `wp swp-bb coverage`, per-module parity test | Done |
 | 5 | Core-block mappings for the remaining Beaver Builder and Ultimate Addons modules | Done |
 | 6 | Themer: post modules, layouts to block templates, field connections | Done, except connections to custom fields and inline `[wpbb …]` shortcodes, which are reported |
-| 7 | Custom blocks: carousel, counter, progress bar, countdown, map, share buttons, star rating, table of contents | |
-| 8 | Custom blocks: modal, hover card, before/after, hotspots, rotating text (timeline is now a core composition) | |
+| 7 | Custom blocks: counter, progress bars, countdown, map, share links, star rating, table of contents | Done. The carousel was dropped: sliders become galleries, quote lists or Query Loops |
+| 8 | Custom blocks: hover card, before/after, hotspots, rotating text. Pop-ups and off-canvas panels became core Details blocks; timeline is a core composition | Done |
 | 9 | Row and column features; saved rows to synced patterns | |
 | 10 | Eject (custom blocks to core blocks) and a "Leave WordPress" checklist | |
 | 11 | Forms, commerce and events modules, per site | |

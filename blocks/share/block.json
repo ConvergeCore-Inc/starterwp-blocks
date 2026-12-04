@@ -1,0 +1,56 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "starterwp/share",
+	"title": "Share Links",
+	"category": "widgets",
+	"icon": "share",
+	"description": "Links to share the current page on social networks or by email. Plain links: no tracking scripts.",
+	"textdomain": "starterwp-blocks",
+	"attributes": {
+		"networks": {
+			"type": "array",
+			"default": [
+				"facebook",
+				"x",
+				"linkedin",
+				"email"
+			],
+			"items": {
+				"type": "string",
+				"enum": [
+					"facebook",
+					"x",
+					"linkedin",
+					"pinterest",
+					"reddit",
+					"whatsapp",
+					"email"
+				]
+			}
+		},
+		"label": {
+			"type": "string",
+			"default": "Share"
+		}
+	},
+	"example": {
+		"attributes": {
+			"networks": [
+				"facebook",
+				"x",
+				"email"
+			]
+		}
+	},
+	"supports": {
+		"html": false,
+		"anchor": true,
+		"spacing": {
+			"margin": true
+		}
+	},
+	"editorScript": "swp-blocks-editor",
+	"render": "file:./render.php",
+	"style": "file:./style.css"
+}

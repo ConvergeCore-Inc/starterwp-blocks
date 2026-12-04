@@ -46,7 +46,7 @@ $wrapper = get_block_wrapper_attributes([
 		    if ($img === '' && !empty($s['url'])) {
 		        $img = sprintf('<img class="swp-slider__image" src="%s" alt="%s" loading="%s" />', esc_url($s['url']), esc_attr((string)($s['alt'] ?? '')), $i === 0 ? 'eager' : 'lazy');
 		    }
-		    $tag = in_array($s['titleTag'] ?? 'h2', ['h1', 'h2', 'h3', 'h4', 'p'], true) ? $s['titleTag'] : 'h2';
+		    $tag = in_array($s['titleTag'] ?? 'h2', ['h1', 'h2', 'h3', 'h4', 'p'], true) ? ($s['titleTag'] ?? 'h2') : 'h2';
 		    $color = !empty($s['textColor']) ? sprintf(' style="color:%s"', esc_attr($s['textColor'])) : '';
 		    $pos = in_array($s['position'] ?? 'left', ['left', 'center', 'right'], true) ? $s['position'] : 'left';
 		    $hasText = trim((string)($s['title'] ?? '')) !== '' || trim((string)($s['text'] ?? '')) !== '';

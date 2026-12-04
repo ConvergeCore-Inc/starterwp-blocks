@@ -1,0 +1,10 @@
+.swp-before-after__frame { display: grid; grid-template-columns: 1fr 1fr; gap: 1em; }
+.swp-before-after__side { margin: 0; }
+.swp-before-after__side img { display: block; width: 100%; height: auto; }
+.swp-before-after.is-enhanced .swp-before-after__frame { display: grid; grid-template-columns: 1fr; gap: 0; position: relative; }
+.swp-before-after.is-enhanced .swp-before-after__side { grid-area: 1 / 1; }
+.swp-before-after.is-enhanced .is-before { clip-path: inset(0 calc(100% - var(--swp-pos, 50%)) 0 0); }
+.swp-before-after.is-enhanced figcaption { position: absolute; bottom: 0.5em; padding: 0.2em 0.6em; background: rgba(0, 0, 0, 0.6); color: #fff; font-size: 0.85em; }
+.swp-before-after.is-enhanced .is-before figcaption { left: 0.5em; }
+.swp-before-after.is-enhanced .is-after figcaption { right: 0.5em; }
+.swp-before-after__range { width: 100%; }

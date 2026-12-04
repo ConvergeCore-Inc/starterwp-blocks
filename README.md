@@ -5,7 +5,9 @@ Builder and Beaver Themer onto the block editor and a block theme.
 
 ## What it includes
 
-- **Blocks:** content slider, icon, copyright. All server-rendered.
+- **Blocks:** content slider, icon, copyright, countdown, counter, progress bars, map, star rating, share links,
+  table of contents, hover card, before/after image, image hotspots, rotating text. All server-rendered, and
+  complete without JavaScript.
 - **Export:** `wp swp export` writes the site's content as portable files.
 - **Converter:** turns Beaver Builder layouts into core block markup, and Themer
   headers and footers into template parts. Beaver Builder data is left untouched, so

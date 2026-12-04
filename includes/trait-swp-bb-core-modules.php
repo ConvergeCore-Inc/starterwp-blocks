@@ -104,11 +104,212 @@ trait SWP_BB_Core_Modules
             case 'search':
             case 'uabb-search':
                 return $this->search_module($s);
+            case 'countdown':
+            case 'uabb-countdown':
+                return $this->countdown_module($s);
+            case 'numbers':
+            case 'uabb-numbers':
+                return $this->numbers_module($s);
+            case 'progress-bar':
+                return $this->own_block('progress', ['items' => array_values(array_map(static fn($i) => ['label' => trim(wp_strip_all_tags((string)($i['horizontal_before_number'] ?? $i['circular_before_number'] ?? ''))), 'value' => (float)($i['horizontal_number'] ?? 0)], $this->list_setting($s['horizontal'] ?? [])))], 'items');
+            case 'map':
+                return $this->own_block('map', ['address' => trim((string)($s['address'] ?? '')), 'title' => trim((string)($s['map_title_attribute'] ?? '')), 'height' => (int)($s['height'] ?? 400) ?: 400], 'address');
+            case 'google-map':
+                return $this->google_map_module($s);
+            case 'star-rating':
+                return $this->own_block('star-rating', ['rating' => (float)($s['rating'] ?? 5), 'scale' => (int)($s['total'] ?? 5) > 5 ? 10 : 5]);
+            case 'uabb-star-rating':
+                return $this->own_block('star-rating', ['rating' => (float)($s['rating'] ?? 5), 'scale' => (int)($s['rating_scale'] ?? 5) === 10 ? 10 : 5, 'title' => trim(wp_strip_all_tags((string)($s['rating_title'] ?? '')))]);
+            case 'social-buttons':
+                return $this->own_block('share', ['networks' => array_values(array_filter([($s['show_facebook'] ?? '1') !== '0' ? 'facebook' : '', ($s['show_twitter'] ?? '1') !== '0' ? 'x' : '', 'email'])), 'label' => '']);
+            case 'uabb-social-share':
+                $map = ['facebook' => 'facebook', 'twitter' => 'x', 'linkedin' => 'linkedin', 'pinterest' => 'pinterest', 'reddit' => 'reddit', 'whatsapp' => 'whatsapp', 'email' => 'email'];
+                $networks = array_values(array_unique(array_filter(array_map(static fn($i) => $map[(string)($i['social_share_type'] ?? '')] ?? '', $this->list_setting($s['social_icons'] ?? [])))));
+                return $networks ? $this->own_block('share', ['networks' => $networks, 'label' => '']) : '';
+            case 'uabb-table-of-contents':
+                return $this->own_block('toc', ['title' => trim(wp_strip_all_tags((string)($s['heading_title'] ?? '')))]);
+            case 'flip-box':
+            case 'slide-box':
+            case 'interactive-banner-1':
+            case 'interactive-banner-2':
+                return $this->hover_card_module($type, $s);
+            case 'ihover':
+                return $this->join_blocks(array_map(fn($i) => $this->hover_card_module('ihover', $i), $this->list_setting($s['ihover_item'] ?? [])));
+            case 'uabb-beforeafterslider':
+                $url = fn(string $k) => ($s[$k . '_source'] ?? 'library') === 'url' || empty($s[$k . '_src']) ? (string)($s[$k . '_url'] ?? ($s[$k . '_src'] ?? '')) : (string)$s[$k . '_src'];
+                return $this->own_block('before-after', ['beforeUrl' => $url('before_photo'), 'afterUrl' => $url('after_photo'), 'beforeLabel' => trim((string)($s['before_label_text'] ?? '')), 'afterLabel' => trim((string)($s['after_label_text'] ?? ''))], 'beforeUrl');
+            case 'uabb-hotspot':
+                return $this->hotspot_module($s);
+            case 'fancy-text':
+                return $this->own_block('rotating-text', ['prefix' => trim(wp_strip_all_tags((string)($s['prefix'] ?? ''))), 'suffix' => trim(wp_strip_all_tags((string)($s['suffix'] ?? ''))),
+                    'phrases' => array_values(array_filter(array_map('trim', preg_split('/\r?\n|\|/', wp_strip_all_tags((string)($s['fancy_text'] ?? ''))) ?: []))), 'level' => (int)substr((string)($s['text_tag_selection'] ?? 'h3'), 1) ?: 3]);
+            case 'modal-popup':
+            case 'uabb-off-canvas':
+                return $this->reveal_module($type, $s);
+            case 'info-circle':
+                $out = [];
+                foreach ($this->list_setting($s['add_circle_item'] ?? []) as $item) {
+                    $out[] = $this->card(['visual' => $item, 'title' => $item['circle_item_title'] ?? '', 'text' => $item['circle_item_description'] ?? '', 'cta' => trim((string)($item['cta_text'] ?? '')) !== '' ? 'link' : 'none',
+                        'link_text' => $item['cta_text'] ?? '', 'url' => $item['cta_link'] ?? '']);
+                }
+                if ($out) {
+                    $this->report['notes'][] = 'An info circle became its items one after another.';
+                }
+                return $this->join_blocks($out);
+            case 'login-form':
+            case 'uabb-login-form':
+                $this->report['notes'][] = 'A login form module became the WordPress login block; its custom fields, labels and redirects were not carried over.';
+                return $this->block('core/loginout', ['displayLoginAsForm' => true], '', [], '', true);
             case 'reusable-block':
                 $id = (int)preg_replace('/\D+/', '', (string)($s['block_id'] ?? ''));
                 return $id && get_post_type($id) === 'wp_block' ? $this->block('core/block', ['ref' => $id], '', [], '', true) : '';
         }
         return $this->themer_module($type, $s);
+    }
+
+    // ================================================================================================ StarterWP blocks
+
+    /** One of this plugin's own server-rendered blocks. Returns '' when the attribute named in $required is empty. */
+    private function own_block(string $slug, array $attrs, string $required = ''): string
+    {
+        if ($required !== '' && empty($attrs[$required])) {
+            return '';
+        }
+        return $this->block('starterwp/' . $slug, array_filter($attrs, static fn($v) => $v !== '' && $v !== null), '', [], '', true);
+    }
+
+    private function countdown_module(array $s): string
+    {
+        if (($s['timer_type'] ?? 'fixed') === 'evergreen') {
+            return $this->unconverted_placeholder('uabb-countdown (a per-visitor "evergreen" timer has no fixed end date)');
+        }
+        $time = json_decode(wp_json_encode($s['time'] ?? []), true) ?: [];
+        $year = (int)($s['year'] ?? $s['fixed_date_year'] ?? 0);
+        $month = (int)($s['month'] ?? $s['fixed_date_month'] ?? 0);
+        $day = (int)($s['day'] ?? $s['fixed_date_days'] ?? 0);
+        $hour = (int)($time['hours'] ?? $s['fixed_date_hour'] ?? 0);
+        $minute = (int)($time['minutes'] ?? $s['fixed_date_minutes'] ?? 0);
+        if (strtolower((string)($time['day_period'] ?? '')) === 'pm' && $hour < 12) {
+            $hour += 12;
+        }
+        if (!$year || !$month || !$day) {
+            return '';
+        }
+        return $this->own_block('countdown', ['target' => sprintf('%04d-%02d-%02dT%02d:%02d:00', $year, $month, $day, $hour, $minute), 'expiredText' => trim(wp_strip_all_tags((string)($s['expire_message'] ?? ''))) ?: null]);
+    }
+
+    private function numbers_module(array $s): string
+    {
+        $before = trim(wp_strip_all_tags((string)($s['before_number_text'] ?? $s['before_counter_text'] ?? '')));
+        $after = trim(wp_strip_all_tags((string)($s['after_number_text'] ?? $s['after_counter_text'] ?? '')));
+        $value = (float)($s['number'] ?? 0);
+        if (in_array($s['layout'] ?? 'default', ['bars', 'circle', 'semi-circle'], true) && ($s['number_type'] ?? 'percent') === 'percent') {
+            return $this->own_block('progress', ['items' => [['label' => trim($before . ' ' . $after), 'value' => $value]]]);
+        }
+        $percent = ($s['number_type'] ?? 'standard') === 'percent' ? '%' : '';
+        $out = $this->visual($s);
+        return $this->join_blocks([$out, $this->own_block('counter', ['value' => $value, 'prefix' => (string)($s['number_prefix'] ?? ''), 'suffix' => (string)($s['number_suffix'] ?? '') . $percent, 'before' => $before, 'after' => $after])]);
+    }
+
+    private function google_map_module(array $s): string
+    {
+        $places = $this->list_setting($s['uabb_gmap_addresses'] ?? []);
+        $out = [];
+        foreach ($places as $place) {
+            $lat = trim((string)($place['map_lattitude'] ?? ''));
+            $lng = trim((string)($place['map_longitude'] ?? ''));
+            if ($lat !== '' && $lng !== '') {
+                $name = trim(wp_strip_all_tags((string)($place['map_name'] ?? '')));
+                $out[] = $this->own_block('map', ['address' => $lat . ',' . $lng, 'title' => $name, 'height' => (int)($s['map_height'] ?? 400) ?: 400, 'zoom' => (int)($s['map_zoom'] ?? 14) ?: 14]);
+                if (($place['enable_info'] ?? 'no') === 'yes') {
+                    foreach ($this->text_blocks((string)($place['info_window_text'] ?? '')) as $b) {
+                        $out[] = $b;
+                    }
+                }
+            }
+        }
+        if (count($places) > 1) {
+            $this->report['notes'][] = 'A map with several markers became one map per marker.';
+        }
+        return $this->join_blocks($out);
+    }
+
+    /** Flip boxes, slide boxes, iHover items and interactive banners: a front and a back. */
+    private function hover_card_module(string $type, array $s): string
+    {
+        $plain = static fn($v): string => trim(wp_strip_all_tags((string)$v));
+        $button = json_decode(wp_json_encode($s['button'] ?? []), true) ?: [];
+        $photo = json_decode(wp_json_encode($s['smile_photo'] ?? []), true) ?: [];
+        $attrs = [
+            'imageUrl' => (string)($s['banner_image_src'] ?? $s['photo_src'] ?? $photo['photo_src'] ?? $photo['photo_url'] ?? ''),
+            'frontTitle' => $plain($s['title_front'] ?? $s['banner_title'] ?? $s['title'] ?? ''),
+            'frontText' => trim((string)($s['desc_front'] ?? '')),
+            'backTitle' => $plain($s['title_back'] ?? ''),
+            'backText' => trim((string)($s['desc_back'] ?? $s['banner_desc'] ?? $s['description'] ?? '')),
+            'buttonText' => $plain($button['text'] ?? $s['cta_text'] ?? ''),
+            'buttonUrl' => (string)($button['link'] ?? $s['link'] ?? $s['link_url'] ?? $s['cta_link'] ?? ''),
+            'headingLevel' => (int)substr((string)($s['front_title_tag_selection'] ?? 'h3'), 1) ?: 3,
+            'effect' => $type === 'flip-box' ? 'flip' : ($type === 'slide-box' ? 'slide' : 'fade'),
+        ];
+        if (in_array($type, ['flip-box', 'interactive-banner-1'], true) && ($s['show_button'] ?? 'no') === 'no') {
+            $attrs['buttonText'] = '';
+        }
+        if ($type === 'slide-box') {
+            $cta = (string)($s['cta_type'] ?? 'none');
+            $attrs['buttonText'] = $cta === 'link' ? $plain($s['cta_text'] ?? '') : ($cta === 'button' ? $plain($button['text'] ?? '') : '');
+            $attrs['buttonUrl'] = $cta === 'link' ? (string)($s['link'] ?? '') : ($cta === 'button' ? (string)($button['link'] ?? '') : '');
+        }
+        if ($attrs['buttonUrl'] !== '' && $attrs['buttonText'] === '') {
+            $attrs['buttonText'] = __('Learn more', 'starterwp-blocks');
+        }
+        if ($attrs['frontTitle'] === '' && $attrs['frontText'] === '' && $attrs['backText'] === '' && $attrs['imageUrl'] === '') {
+            return '';
+        }
+        return $this->own_block('hover-card', $attrs);
+    }
+
+    private function hotspot_module(array $s): string
+    {
+        $image = ($s['photo_source'] ?? 'library') === 'url' ? (string)($s['photo_url'] ?? '') : (string)($s['photo_src'] ?? '');
+        $markers = [];
+        foreach ($this->list_setting($s['hotspot_marker'] ?? []) as $m) {
+            // Positions are stored as percentages under names that differ between versions; take the first pair found.
+            $x = $y = 50.0;
+            array_walk_recursive($m, static function ($v, $k) use (&$x, &$y) {
+                if (is_numeric($v) && preg_match('/(^|_)(x|left)(_|$)|x_coord/i', (string)$k)) {
+                    $x = (float)$v;
+                } elseif (is_numeric($v) && preg_match('/(^|_)(y|top)(_|$)|y_coord/i', (string)$k)) {
+                    $y = (float)$v;
+                }
+            });
+            $markers[] = ['x' => $x, 'y' => $y, 'title' => trim(wp_strip_all_tags((string)($m['marker_text'] ?? ''))), 'text' => trim(wp_kses_post((string)($m['tooltip_content'] ?? ''))), 'url' => (string)($m['link'] ?? '')];
+        }
+        return $this->own_block('hotspots', ['imageUrl' => $image, 'markers' => $markers], 'imageUrl');
+    }
+
+    /** Pop-ups and off-canvas panels become a section the visitor opens: the content is on the page either way. */
+    private function reveal_module(string $type, array $s): string
+    {
+        $kind = (string)($s['content_type'] ?? 'content');
+        $inner = [];
+        if ($kind === 'content') {
+            $inner = $this->text_blocks((string)($s['ct_content'] ?? ''));
+        } elseif ($kind === 'photo') {
+            $inner[] = $this->picture(['photo' => $s['ct_photo'] ?? 0, 'photo_src' => $s['ct_photo_src'] ?? ''], 'photo');
+        } elseif ($kind === 'video') {
+            $inner[] = $this->media_from_source((string)($s['ct_video'] ?? $s['video_url'] ?? ''));
+        } elseif (in_array($kind, ['youtube', 'vimeo', 'iframe'], true)) {
+            $inner[] = $this->media_from_source((string)($s['video_url'] ?? $s['iframe_url'] ?? ''));
+        } else {
+            $inner[] = $this->unconverted_placeholder($type . ' (showing a ' . str_replace('_', ' ', $kind) . ')');
+        }
+        $inner = array_values(array_filter($inner, static fn($b) => $b !== ''));
+        if (!$inner) {
+            return '';
+        }
+        $label = trim(wp_strip_all_tags((string)($s['btn_text'] ?? $s['modal_text'] ?? $s['offcanvas_text'] ?? $s['title'] ?? ''))) ?: __('Open', 'starterwp-blocks');
+        $this->report['notes'][] = 'Pop-ups and slide-in panels became sections that open in place when clicked.';
+        return $this->details(esc_html($label), $inner, false);
     }
 
     // ================================================================================================ small helpers

@@ -141,4 +141,66 @@
 		},
 		save: function () { return null; }
 	});
+
+	/* ---------------------------------------------------------------- Blocks with a generated editor */
+
+	// Every block listed in window.swpGenericBlocks gets a live server-rendered preview and a settings panel built
+	// from the attribute types in its block.json: text, number, on/off, a choice from a list, a list of lines, or a
+	// list of items with their own fields.
+	function labelFor(name) {
+		return name.replace(/([A-Z])/g, ' $1').replace(/^./, function (ch) { return ch.toUpperCase(); });
+	}
+	function fieldFor(name, def, value, onChange) {
+		var label = labelFor(name);
+		if (def.enum) {
+			return el(c.SelectControl, { key: name, label: label, value: value, options: def.enum.map(function (v) { return { label: String(v), value: v }; }),
+				onChange: function (v) { onChange(def.type === 'number' ? Number(v) : v); }, __nextHasNoMarginBottom: true });
+		}
+		if (def.type === 'boolean') {
+			return el(c.ToggleControl, { key: name, label: label, checked: !!value, onChange: onChange, __nextHasNoMarginBottom: true });
+		}
+		if (def.type === 'number') {
+			return el(c.TextControl, { key: name, label: label, type: 'number', value: value === undefined || value === null ? '' : value,
+				onChange: function (v) { onChange(v === '' ? 0 : Number(v)); }, __nextHasNoMarginBottom: true });
+		}
+		if (def.type === 'array' && def.items && def.items.type === 'string') {
+			return el(c.TextareaControl, { key: name, label: label, help: __('One per line.', 'starterwp-blocks'), value: (value || []).join('\n'),
+				onChange: function (v) { onChange(v.split('\n').map(function (line) { return line.trim(); }).filter(Boolean)); }, __nextHasNoMarginBottom: true });
+		}
+		if (def.type === 'array' && def.items && def.items.properties) {
+			var items = value || [];
+			return el(c.BaseControl, { key: name, label: label, id: 'swp-' + name, __nextHasNoMarginBottom: true },
+				items.map(function (item, index) {
+					return el('div', { key: index, style: { border: '1px solid #ddd', padding: '8px', margin: '8px 0' } },
+						Object.keys(def.items.properties).map(function (prop) {
+							return fieldFor(prop, def.items.properties[prop], item[prop], function (v) {
+								var next = items.slice(); next[index] = Object.assign({}, item); next[index][prop] = v; onChange(next);
+							});
+						}),
+						el(c.Button, { variant: 'link', isDestructive: true, onClick: function () { onChange(items.filter(function (_, i) { return i !== index; })); } }, __('Remove', 'starterwp-blocks'))
+					);
+				}),
+				el(c.Button, { variant: 'secondary', onClick: function () { onChange(items.concat([{}])); } }, __('Add item', 'starterwp-blocks'))
+			);
+		}
+		var long = /text|content|description|address/i.test(name) && !/button|alt|label/i.test(name);
+		return el(long ? c.TextareaControl : c.TextControl, { key: name, label: label, value: value || '', onChange: onChange, __nextHasNoMarginBottom: true });
+	}
+	(window.swpGenericBlocks || []).forEach(function (meta) {
+		registerBlockType(meta.name, {
+			edit: function (props) {
+				var names = Object.keys(meta.attributes);
+				return el(Fragment, null,
+					el(be.InspectorControls, null,
+						el(c.PanelBody, { title: __('Settings', 'starterwp-blocks') }, names.map(function (name) {
+							return fieldFor(name, meta.attributes[name], props.attributes[name], function (v) { var next = {}; next[name] = v; props.setAttributes(next); });
+						}))
+					),
+					el('div', be.useBlockProps(), el(c.Disabled, null, el(ServerSideRender, { block: meta.name, attributes: props.attributes,
+						EmptyResponsePlaceholder: function () { return el(c.Placeholder, { label: meta.name.replace('starterwp/', ''), instructions: __('Fill in the block settings in the sidebar.', 'starterwp-blocks') }); } })))
+				);
+			},
+			save: function () { return null; }
+		});
+	});
 })(window.wp);

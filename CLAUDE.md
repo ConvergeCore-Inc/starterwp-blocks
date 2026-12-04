@@ -65,6 +65,12 @@ These keep the blocks easy for both people and AI agents to read and edit.
   depend on JavaScript running.
 - Use semantic elements: real headings in order, lists, tables, `details` for
   accordions, `figure` for media.
+- A new block needs only a folder in `blocks/` with `block.json`, `render.php` and
+  optional `style.css` and `view.js`. It is registered automatically and gets a
+  generated editor (live preview plus a settings panel built from its attributes). Write
+  editor code in `assets/editor.js` only when that is not enough.
+- A `view.js` may only enhance HTML that is already complete. `tests/check-blocks.php`
+  must pass.
 
 ## Before committing
 

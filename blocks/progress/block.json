@@ -1,0 +1,55 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "starterwp/progress",
+	"title": "Progress Bars",
+	"category": "widgets",
+	"icon": "chart-line",
+	"description": "Labelled progress bars, each from 0 to 100 percent.",
+	"textdomain": "starterwp-blocks",
+	"attributes": {
+		"items": {
+			"type": "array",
+			"default": [],
+			"items": {
+				"type": "object",
+				"properties": {
+					"label": {
+						"type": "string"
+					},
+					"value": {
+						"type": "number"
+					}
+				}
+			}
+		},
+		"showValue": {
+			"type": "boolean",
+			"default": true
+		}
+	},
+	"example": {
+		"attributes": {
+			"items": [
+				{
+					"label": "Design",
+					"value": 80
+				},
+				{
+					"label": "Development",
+					"value": 65
+				}
+			]
+		}
+	},
+	"supports": {
+		"html": false,
+		"anchor": true,
+		"spacing": {
+			"margin": true
+		}
+	},
+	"editorScript": "swp-blocks-editor",
+	"render": "file:./render.php",
+	"style": "file:./style.css"
+}

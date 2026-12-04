@@ -1,0 +1,39 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "starterwp/toc",
+	"title": "Table of Contents",
+	"category": "widgets",
+	"icon": "list-view",
+	"description": "A list of links to the headings on this page, built when the page is shown.",
+	"textdomain": "starterwp-blocks",
+	"attributes": {
+		"title": {
+			"type": "string",
+			"default": "On this page"
+		},
+		"minLevel": {
+			"type": "number",
+			"default": 2
+		},
+		"maxLevel": {
+			"type": "number",
+			"default": 3
+		}
+	},
+	"example": {
+		"attributes": {
+			"title": "On this page"
+		}
+	},
+	"supports": {
+		"html": false,
+		"anchor": true,
+		"spacing": {
+			"margin": true
+		}
+	},
+	"editorScript": "swp-blocks-editor",
+	"render": "file:./render.php",
+	"style": "file:./style.css"
+}

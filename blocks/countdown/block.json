@@ -1,0 +1,40 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "starterwp/countdown",
+	"title": "Countdown",
+	"category": "widgets",
+	"icon": "clock",
+	"description": "Counts down to a date and time. Shows the date and the time left even without JavaScript.",
+	"textdomain": "starterwp-blocks",
+	"attributes": {
+		"target": {
+			"type": "string",
+			"default": ""
+		},
+		"expiredText": {
+			"type": "string",
+			"default": "This event has started."
+		},
+		"showSeconds": {
+			"type": "boolean",
+			"default": true
+		}
+	},
+	"example": {
+		"attributes": {
+			"target": "2030-01-01T00:00:00"
+		}
+	},
+	"supports": {
+		"html": false,
+		"anchor": true,
+		"spacing": {
+			"margin": true
+		}
+	},
+	"editorScript": "swp-blocks-editor",
+	"render": "file:./render.php",
+	"style": "file:./style.css",
+	"viewScript": "file:./view.js"
+}

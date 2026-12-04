@@ -1,0 +1,2 @@
+.swp-countdown__units { display: flex; flex-wrap: wrap; gap: 0.5em 1.5em; }
+.swp-countdown__unit strong { font-size: 2em; font-variant-numeric: tabular-nums; }

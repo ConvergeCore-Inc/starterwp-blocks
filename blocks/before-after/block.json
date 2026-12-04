@@ -1,0 +1,57 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "starterwp/before-after",
+	"title": "Before / After Image",
+	"category": "media",
+	"icon": "image-flip-horizontal",
+	"description": "Two images to compare. Without JavaScript they sit side by side; with it, a slider reveals one over the other.",
+	"textdomain": "starterwp-blocks",
+	"attributes": {
+		"beforeUrl": {
+			"type": "string",
+			"default": ""
+		},
+		"beforeAlt": {
+			"type": "string",
+			"default": ""
+		},
+		"beforeLabel": {
+			"type": "string",
+			"default": "Before"
+		},
+		"afterUrl": {
+			"type": "string",
+			"default": ""
+		},
+		"afterAlt": {
+			"type": "string",
+			"default": ""
+		},
+		"afterLabel": {
+			"type": "string",
+			"default": "After"
+		},
+		"start": {
+			"type": "number",
+			"default": 50
+		}
+	},
+	"example": {
+		"attributes": {
+			"beforeLabel": "Before",
+			"afterLabel": "After"
+		}
+	},
+	"supports": {
+		"html": false,
+		"anchor": true,
+		"spacing": {
+			"margin": true
+		}
+	},
+	"editorScript": "swp-blocks-editor",
+	"render": "file:./render.php",
+	"style": "file:./style.css",
+	"viewScript": "file:./view.js"
+}

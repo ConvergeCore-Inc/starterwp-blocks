@@ -58,3 +58,12 @@ node tests/validate-blocks.cjs --wp=/path/to/wordpress /tmp/parity
 Needs Beaver Builder and the add-ons active on the throwaway site. For each registered
 module it fills the text fields with marker words, renders the module with Beaver Builder
 and with the converter, and fails if Beaver Builder shows a marker the blocks do not.
+
+## Blocks
+
+```
+wp eval-file tests/check-blocks.php
+```
+
+Renders every block from the example in its `block.json` and fails on a PHP notice, an
+inline script, or a `block.json` without a title, description, example or defaults.
