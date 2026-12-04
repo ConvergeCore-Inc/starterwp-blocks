@@ -1,0 +1,21 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "starterwp/copyright",
+	"title": "Copyright Line",
+	"category": "theme",
+	"icon": "editor-code",
+	"description": "A copyright line that keeps the year current. Use {year} and {site} in the text.",
+	"textdomain": "starterwp-blocks",
+	"attributes": {
+		"format": { "type": "string", "default": "© {year} {site}. All Rights Reserved." }
+	},
+	"supports": {
+		"html": false,
+		"color": { "text": true, "link": true, "background": false },
+		"typography": { "fontSize": true, "textAlign": true },
+		"spacing": { "margin": true, "padding": true }
+	},
+	"editorScript": "swp-blocks-editor",
+	"render": "file:./render.php"
+}

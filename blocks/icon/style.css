@@ -1,0 +1,18 @@
+.swp-icon { display: flex; }
+.swp-icon--center { justify-content: center; }
+.swp-icon--right { justify-content: flex-end; }
+.swp-icon__link { display: inline-flex; color: inherit; text-decoration: none; }
+.swp-icon__glyph {
+	display: inline-flex; align-items: center; justify-content: center;
+	color: var(--swp-icon-color, currentColor);
+	line-height: 0;
+}
+.swp-icon__glyph svg { width: var(--swp-icon-size, 32px); height: var(--swp-icon-size, 32px); fill: currentColor; }
+.swp-icon.has-icon-background .swp-icon__glyph {
+	background: var(--swp-icon-bg);
+	width: calc(var(--swp-icon-size, 32px) * 2);
+	height: calc(var(--swp-icon-size, 32px) * 2);
+}
+.swp-icon.has-icon-background .swp-icon__glyph svg { width: var(--swp-icon-size, 32px); height: var(--swp-icon-size, 32px); }
+.swp-icon--circle .swp-icon__glyph { border-radius: 50%; }
+.swp-icon--square .swp-icon__glyph { border-radius: 4px; }

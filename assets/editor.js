@@ -1,0 +1,142 @@
+/* StarterWP Blocks — editor UI (no build step; uses WordPress globals). */
+(function (wp) {
+	'use strict';
+	var el = wp.element.createElement;
+	var Fragment = wp.element.Fragment;
+	var __ = wp.i18n.__;
+	var be = wp.blockEditor;
+	var c = wp.components;
+	var ServerSideRender = wp.serverSideRender;
+	var registerBlockType = wp.blocks.registerBlockType;
+
+	function colorControl(label, value, onChange) {
+		return el(c.BaseControl, { label: label, __nextHasNoMarginBottom: true },
+			el(be.ColorPalette || c.ColorPalette, { value: value || undefined, onChange: function (v) { onChange(v || ''); }, clearable: true })
+		);
+	}
+
+	/* ---------------------------------------------------------------- Content slider */
+	registerBlockType('starterwp/content-slider', {
+		edit: function (props) {
+			var a = props.attributes, set = props.setAttributes;
+			var slides = a.slides || [];
+			function updateSlide(i, patch) {
+				var next = slides.map(function (s, j) { return j === i ? Object.assign({}, s, patch) : s; });
+				set({ slides: next });
+			}
+			function move(i, d) {
+				var j = i + d; if (j < 0 || j >= slides.length) return;
+				var next = slides.slice(); var t = next[i]; next[i] = next[j]; next[j] = t; set({ slides: next });
+			}
+			function remove(i) { set({ slides: slides.filter(function (_, j) { return j !== i; }) }); }
+			function add(media) {
+				set({ slides: slides.concat([{ id: media.id, url: media.url, alt: media.alt || '', title: '', text: '', link: '', textColor: '#ffffff', position: 'left' }]) });
+			}
+
+			var panels = slides.map(function (s, i) {
+				return el(c.PanelBody, { key: i, title: (s.label || s.title || __('Slide', 'starterwp-blocks') + ' ' + (i + 1)).replace(/<[^>]+>/g, '').slice(0, 40), initialOpen: false },
+					s.url ? el('img', { src: s.url, alt: '', style: { width: '100%', height: 'auto', marginBottom: '8px' } }) : null,
+					el(be.MediaUploadCheck, null, el(be.MediaUpload, {
+						onSelect: function (m) { updateSlide(i, { id: m.id, url: m.url, alt: m.alt || '' }); },
+						allowedTypes: ['image'], value: s.id,
+						render: function (o) { return el(c.Button, { variant: 'secondary', onClick: o.open }, __('Replace image', 'starterwp-blocks')); }
+					})),
+					el(c.TextareaControl, { label: __('Title', 'starterwp-blocks'), value: s.title || '', onChange: function (v) { updateSlide(i, { title: v }); } }),
+					el(c.TextareaControl, { label: __('Text', 'starterwp-blocks'), value: s.text || '', onChange: function (v) { updateSlide(i, { text: v }); } }),
+					el(c.TextControl, { label: __('Link (whole slide)', 'starterwp-blocks'), value: s.link || '', type: 'url', onChange: function (v) { updateSlide(i, { link: v }); } }),
+					el(c.SelectControl, { label: __('Text position', 'starterwp-blocks'), value: s.position || 'left', options: [{ label: 'Left', value: 'left' }, { label: 'Center', value: 'center' }, { label: 'Right', value: 'right' }], onChange: function (v) { updateSlide(i, { position: v }); } }),
+					colorControl(__('Text color', 'starterwp-blocks'), s.textColor, function (v) { updateSlide(i, { textColor: v }); }),
+					el(c.Flex, null,
+						el(c.Button, { size: 'small', variant: 'tertiary', disabled: i === 0, onClick: function () { move(i, -1); } }, __('Move up', 'starterwp-blocks')),
+						el(c.Button, { size: 'small', variant: 'tertiary', disabled: i === slides.length - 1, onClick: function () { move(i, 1); } }, __('Move down', 'starterwp-blocks')),
+						el(c.Button, { size: 'small', variant: 'tertiary', isDestructive: true, onClick: function () { remove(i); } }, __('Remove', 'starterwp-blocks'))
+					)
+				);
+			});
+
+			return el(Fragment, null,
+				el(be.InspectorControls, null,
+					el(c.PanelBody, { title: __('Slider settings', 'starterwp-blocks') },
+						el(c.RangeControl, { label: __('Height (px)', 'starterwp-blocks'), min: 200, max: 1200, value: a.height, onChange: function (v) { set({ height: v }); } }),
+						el(c.ToggleControl, { label: __('Autoplay', 'starterwp-blocks'), checked: a.autoplay, onChange: function (v) { set({ autoplay: v }); }, __nextHasNoMarginBottom: true }),
+						el(c.RangeControl, { label: __('Seconds per slide', 'starterwp-blocks'), min: 1, max: 20, step: 0.5, value: a.delay, onChange: function (v) { set({ delay: v }); } }),
+						el(c.SelectControl, { label: __('Transition', 'starterwp-blocks'), value: a.transition, options: [{ label: 'Slide', value: 'slide' }, { label: 'Fade', value: 'fade' }], onChange: function (v) { set({ transition: v }); } }),
+						el(c.ToggleControl, { label: __('Arrows', 'starterwp-blocks'), checked: a.arrows, onChange: function (v) { set({ arrows: v }); }, __nextHasNoMarginBottom: true }),
+						el(c.ToggleControl, { label: __('Dots', 'starterwp-blocks'), checked: a.dots, onChange: function (v) { set({ dots: v }); }, __nextHasNoMarginBottom: true }),
+						el(c.ToggleControl, { label: __('Loop', 'starterwp-blocks'), checked: a.loop, onChange: function (v) { set({ loop: v }); }, __nextHasNoMarginBottom: true }),
+						el(c.RangeControl, { label: __('Dark overlay (%)', 'starterwp-blocks'), min: 0, max: 90, step: 5, value: a.overlayOpacity, onChange: function (v) { set({ overlayOpacity: v }); } })
+					),
+					el(c.PanelBody, { title: __('Slides', 'starterwp-blocks') + ' (' + slides.length + ')' },
+						el(be.MediaUploadCheck, null, el(be.MediaUpload, {
+							onSelect: add, allowedTypes: ['image'],
+							render: function (o) { return el(c.Button, { variant: 'primary', onClick: o.open }, __('Add slide', 'starterwp-blocks')); }
+						}))
+					),
+					panels
+				),
+				el('div', be.useBlockProps(),
+					slides.length
+						? el(ServerSideRender, { block: 'starterwp/content-slider', attributes: Object.assign({}, a, { autoplay: false }) })
+						: el(c.Placeholder, { icon: 'slides', label: __('Content Slider', 'starterwp-blocks'), instructions: __('Add slides from the block settings.', 'starterwp-blocks') },
+							el(be.MediaUploadCheck, null, el(be.MediaUpload, { onSelect: add, allowedTypes: ['image'], render: function (o) { return el(c.Button, { variant: 'primary', onClick: o.open }, __('Add first slide', 'starterwp-blocks')); } })))
+				)
+			);
+		},
+		save: function () { return null; }
+	});
+
+	/* ---------------------------------------------------------------- Icon */
+	registerBlockType('starterwp/icon', {
+		edit: function (props) {
+			var a = props.attributes, set = props.setAttributes;
+			var size = a.size || 32;
+			var glyphStyle = {
+				display: 'inline-flex', alignItems: 'center', justifyContent: 'center', lineHeight: 0,
+				color: a.color || 'currentColor', background: a.background || 'transparent',
+				width: a.background ? size * 2 : size, height: a.background ? size * 2 : size,
+				borderRadius: a.shape === 'circle' ? '50%' : (a.shape === 'square' ? '4px' : 0)
+			};
+			var svg = (a.svg || '').replace(/<svg\b/, '<svg width="' + size + '" height="' + size + '" fill="currentColor"');
+			return el(Fragment, null,
+				el(be.BlockControls, null,
+					el(be.AlignmentToolbar || be.AlignmentControl, { value: a.justify, onChange: function (v) { set({ justify: v || 'left' }); } })
+				),
+				el(be.InspectorControls, null,
+					el(c.PanelBody, { title: __('Icon', 'starterwp-blocks') },
+						el(c.TextareaControl, { label: __('SVG markup', 'starterwp-blocks'), help: __('Paste an <svg> icon.', 'starterwp-blocks'), value: a.svg, onChange: function (v) { set({ svg: v }); } }),
+						el(c.RangeControl, { label: __('Size (px)', 'starterwp-blocks'), min: 8, max: 200, value: size, onChange: function (v) { set({ size: v }); } }),
+						el(c.SelectControl, { label: __('Background shape', 'starterwp-blocks'), value: a.shape, options: [{ label: 'None', value: 'none' }, { label: 'Circle', value: 'circle' }, { label: 'Rounded square', value: 'square' }], onChange: function (v) { set({ shape: v }); } }),
+						colorControl(__('Icon color', 'starterwp-blocks'), a.color, function (v) { set({ color: v }); }),
+						colorControl(__('Background color', 'starterwp-blocks'), a.background, function (v) { set({ background: v }); }),
+						el(c.TextControl, { label: __('Link', 'starterwp-blocks'), value: a.url, type: 'url', onChange: function (v) { set({ url: v }); } }),
+						el(c.ToggleControl, { label: __('Open in new tab', 'starterwp-blocks'), checked: a.newTab, onChange: function (v) { set({ newTab: v }); }, __nextHasNoMarginBottom: true }),
+						el(c.TextControl, { label: __('Accessible label', 'starterwp-blocks'), help: __('Leave empty if the icon is decorative.', 'starterwp-blocks'), value: a.label, onChange: function (v) { set({ label: v }); } })
+					)
+				),
+				el('div', be.useBlockProps({ style: { display: 'flex', justifyContent: a.justify === 'center' ? 'center' : (a.justify === 'right' ? 'flex-end' : 'flex-start') } }),
+					a.svg
+						? el('span', { style: glyphStyle, dangerouslySetInnerHTML: { __html: svg } })
+						: el(c.Placeholder, { icon: 'star-filled', label: __('Icon', 'starterwp-blocks'), instructions: __('Paste SVG markup in the block settings.', 'starterwp-blocks') })
+				)
+			);
+		},
+		save: function () { return null; }
+	});
+
+	/* ---------------------------------------------------------------- Copyright line */
+	registerBlockType('starterwp/copyright', {
+		edit: function (props) {
+			var a = props.attributes;
+			var text = (a.format || '').replace('{year}', String(new Date().getFullYear())).replace('{site}', (window.swpSiteName || 'Site name'));
+			return el(Fragment, null,
+				el(be.InspectorControls, null,
+					el(c.PanelBody, { title: __('Copyright text', 'starterwp-blocks') },
+						el(c.TextControl, { label: __('Text', 'starterwp-blocks'), help: __('{year} becomes the current year, {site} the site title.', 'starterwp-blocks'), value: a.format, onChange: function (v) { props.setAttributes({ format: v }); } })
+					)
+				),
+				el('p', be.useBlockProps({ className: 'swp-copyright' }), text)
+			);
+		},
+		save: function () { return null; }
+	});
+})(window.wp);

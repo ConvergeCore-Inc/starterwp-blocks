@@ -1,0 +1,36 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "starterwp/content-slider",
+	"title": "Content Slider",
+	"category": "media",
+	"icon": "slides",
+	"description": "Full-width photo slides with optional title, text and link. Autoplays, with arrows and dots.",
+	"textdomain": "starterwp-blocks",
+	"attributes": {
+		"slides": {
+			"type": "array",
+			"default": [],
+			"items": { "type": "object" }
+		},
+		"height": { "type": "number", "default": 600 },
+		"autoplay": { "type": "boolean", "default": true },
+		"delay": { "type": "number", "default": 5 },
+		"speed": { "type": "number", "default": 0.5 },
+		"loop": { "type": "boolean", "default": true },
+		"arrows": { "type": "boolean", "default": true },
+		"dots": { "type": "boolean", "default": false },
+		"transition": { "type": "string", "enum": [ "slide", "fade" ], "default": "slide" },
+		"overlayOpacity": { "type": "number", "default": 0 }
+	},
+	"supports": {
+		"align": [ "wide", "full" ],
+		"anchor": true,
+		"html": false,
+		"spacing": { "margin": true }
+	},
+	"editorScript": "swp-blocks-editor",
+	"viewScript": "file:./view.js",
+	"style": "file:./style.css",
+	"render": "file:./render.php"
+}

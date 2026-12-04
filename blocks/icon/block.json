@@ -1,0 +1,30 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "starterwp/icon",
+	"title": "Icon",
+	"category": "design",
+	"icon": "star-filled",
+	"description": "An SVG icon with optional circle background and link.",
+	"textdomain": "starterwp-blocks",
+	"attributes": {
+		"svg": { "type": "string", "default": "" },
+		"iconName": { "type": "string", "default": "" },
+		"size": { "type": "number", "default": 32 },
+		"color": { "type": "string", "default": "" },
+		"background": { "type": "string", "default": "" },
+		"shape": { "type": "string", "enum": [ "none", "circle", "square" ], "default": "none" },
+		"justify": { "type": "string", "enum": [ "left", "center", "right" ], "default": "left" },
+		"url": { "type": "string", "default": "" },
+		"newTab": { "type": "boolean", "default": false },
+		"label": { "type": "string", "default": "" }
+	},
+	"supports": {
+		"anchor": true,
+		"html": false,
+		"spacing": { "margin": true }
+	},
+	"editorScript": "swp-blocks-editor",
+	"style": "file:./style.css",
+	"render": "file:./render.php"
+}
