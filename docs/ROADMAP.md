@@ -31,7 +31,7 @@ Stages 2 and 3 share one format (`docs/portable-format.md`), so a front end buil
 | # | Work | Status |
 |---|---|---|
 | 1 | Portable format, resolver, `wp swp export`, checks | Done |
-| 2 | The same data over a read-only REST API (public content only) | Next |
+| 2 | The same data over a read-only REST API (public content only) | Done |
 | 3 | Astro reference front end that rebuilds a site from an export | |
 | 4 | Coverage manifest for all 177 modules, `wp swp-bb coverage`, per-module fixtures | |
 | 5 | Core-block mappings for the remaining Beaver Builder and Ultimate Addons modules | |

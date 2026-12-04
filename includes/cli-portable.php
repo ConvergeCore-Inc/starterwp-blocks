@@ -1,6 +1,7 @@
 <?php
 /**
  * WP-CLI: wp swp export <folder> [--media] [--keep-urls] [--post-type=page,post]
+ *         wp swp api enable|disable|status
  */
 
 defined('ABSPATH') || exit;
@@ -43,5 +44,25 @@ WP_CLI::add_command('swp', new class {
             WP_CLI::log(sprintf('  %-24s %d', $flag, $count));
         }
         WP_CLI::success('Exported to ' . $args[0] . '. report.json lists what needs attention on a new platform.');
+    }
+
+    /**
+     * Turns the read-only content API for headless front ends on or off, or shows its state.
+     *
+     * ## OPTIONS
+     *
+     * <action>
+     * : enable, disable or status
+     */
+    public function api($args): void
+    {
+        $action = $args[0] ?? 'status';
+        if ($action === 'enable' || $action === 'disable') {
+            update_option('swp_portable_api', $action === 'enable' ? 1 : 0);
+        } elseif ($action !== 'status') {
+            WP_CLI::error('Use: wp swp api enable|disable|status');
+        }
+        $on = swp_portable_api_enabled();
+        WP_CLI::log('Portable content API: ' . ($on ? 'on at ' . rest_url('starterwp/v1/') : 'off') . (defined('SWP_PORTABLE_API') ? ' (set by SWP_PORTABLE_API in wp-config.php)' : ''));
     }
 });
