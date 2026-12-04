@@ -44,11 +44,22 @@ These keep the blocks easy for both people and AI agents to read and edit.
 
 ## Before committing
 
+`tools/check.sh` runs all of these:
+
 - `php -l` passes on every PHP file.
 - `node --check` passes on every JavaScript file.
 - Every `block.json` is valid JSON.
 - Bump `Version` in `starterwp-blocks.php` and `SWP_BLOCKS_VERSION` together when
   behaviour changes.
+
+## Releases
+
+- Sites update from GitHub Releases (`includes/updater.php`). Pushing a tag `v<Version>`
+  on `main` publishes one; see the README.
+- A release reaches every site that uses the plugin. Tag one only when the repository
+  owner asks for it.
+- The release zip is built by `tools/build-zip.sh`. Files that must not ship are listed
+  in `.gitattributes`.
 
 ## Module coverage
 

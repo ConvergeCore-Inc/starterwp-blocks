@@ -38,6 +38,24 @@ WP_USER=admin WP_PASS='...' python3 tools/validate-in-editor.py https://site.tes
 
 Run it after converting. Anything it reports is a converter bug (see `CLAUDE.md`).
 
+## Updates
+
+Sites get updates from this repository's GitHub Releases. The plugin checks for a newer
+release about every six hours and the update then appears on the Plugins screen like any
+other. A site needs version 1.2.0 or later installed once by hand (upload the zip from the
+latest release); after that it updates itself.
+
+To publish a release, once the version bump is merged to `main`:
+
+```
+git checkout main && git pull
+git tag v1.2.0          # must match Version in starterwp-blocks.php
+git push origin v1.2.0
+```
+
+The Release workflow runs the checks, builds `starterwp-blocks.zip` and publishes it. It
+refuses a tag that does not match the plugin version or is not on `main`.
+
 ## Contributing
 
 See `CLAUDE.md`. It applies to people and to AI sessions alike.
