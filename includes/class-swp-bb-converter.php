@@ -89,7 +89,24 @@ final class SWP_BB_Converter
                 $b = $this->row($row, $kids);
                 if ($b !== '') {
                     $blocks[] = $b;
+                } elseif (empty($kids[$row['node']])) {
+                    // Often a leftover empty row, which Beaver Builder does not show either. Named in case the
+                    // original page has content there that this copy of the site lost.
+                    $this->report['notes'][] = 'A row with nothing in it was left out (Beaver Builder row ' . $row['node'] . '). If the original page shows content there, it is missing from this site\'s data.';
                 }
+            }
+        }
+        // Modules and columns whose parent is not in the layout: Beaver Builder does not show them, so they are not
+        // converted, but they are named so that lost content is noticed.
+        if (!empty($kids[''])) {
+            $stranded = [];
+            foreach ($nodes as $node) {
+                if ($node['type'] !== 'row' && !isset($nodes[$node['parent']])) {
+                    $stranded[] = $node['type'] === 'module' ? (string)($node['settings']['type'] ?? 'module') : $node['type'];
+                }
+            }
+            if ($stranded) {
+                $this->report['notes'][] = sprintf('%d items are not attached to any row (%s) and were left out; Beaver Builder does not show them either.', count($stranded), implode(', ', array_unique($stranded)));
             }
         }
         if (!$blocks && empty($kids[''])) {

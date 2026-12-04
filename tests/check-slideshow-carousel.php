@@ -40,6 +40,9 @@ $add('module', $column, 0, ['type' => 'adv-testimonials', 'tetimonial_layout' =>
 $add('module', $column, 1, ['type' => 'testimonials', 'heading' => 'What people say', 'layout' => 'compact', 'auto_play' => '0', 'pause' => '4', 'transition' => 'slide', 'speed' => '0.5', 'arrows' => '1',
     'testimonials' => [(object)['testimonial' => '<p>Quote one</p>'], (object)['testimonial' => '<p>Quote two</p>']]]);
 $add('module', $column, 2, ['type' => 'adv-testimonials', 'tetimonial_layout' => 'slider', 'testimonials' => [(object)['testimonial_author' => 'Only One', 'testimonial' => '<p>A single testimonial</p>']]]);
+// Incomplete data, as a damaged copy of a site can have: a row with nothing in it, and a module whose column is gone.
+$emptyRow = $add('row', null, 2, []);
+$add('module', 'missing-column', 0, ['type' => 'heading', 'heading' => 'Stranded heading']);
 $page = wp_insert_post(['post_type' => 'page', 'post_status' => 'publish', 'post_title' => 'SWP slideshow test', 'post_content' => '']);
 update_post_meta($page, '_fl_builder_data', $nodes);
 $before = md5(serialize(get_post_meta($page, '_fl_builder_data', true)));
@@ -58,7 +61,9 @@ $checks = [
         && strpos($markup, '"effect":"zoom","seconds":5,"fadeSeconds":2,"random":true,"overlayColor":"#000000","overlayOpacity":60,"minHeight":"500px","align":"full"}') !== false,
     'the row\'s content sits inside it, in a Group' => (bool)preg_match('/wp:starterwp\/slideshow [^>]*-->\s*<!-- wp:group .*Over the slideshow.*<!-- \/wp:group -->\s*<!-- \/wp:starterwp\/slideshow -->/s', $markup),
     'a transition other than fade or Ken Burns fades, and says so' => substr_count($markup, '<!-- wp:starterwp/slideshow ') === 2 && count(preg_grep('/"blinds" transition; it now fades/', $result['report']['notes'])) === 1,
-    'nothing is reported as lost' => !$result['report']['unconverted'] && !preg_grep('/converted without it/', $result['report']['notes']),
+    'no background is reported as lost' => !preg_grep('/converted without it/', $result['report']['notes']),
+    'an empty row and a module with no column are named in the notes, not dropped silently' => !$result['report']['unconverted'] && count(preg_grep('/row with nothing in it was left out \(Beaver Builder row ' . $emptyRow . '\)/', $result['report']['notes'])) === 1
+        && count(preg_grep('/^1 items are not attached to any row \(heading\)/', $result['report']['notes'])) === 1 && strpos($markup, 'Stranded heading') === false,
     'it renders every image, the overlay and the content, with no script' => substr_count($rendered, '<img class="swp-slideshow__slide') === 4 && strpos($rendered, 'is-effect-zoom') !== false
         && strpos($rendered, '--swp-slideshow-seconds:5s;--swp-slideshow-fade:2s;min-height:500px') !== false && strpos($rendered, 'background-color:#000000;opacity:0.6') !== false
         && strpos($rendered, 'Over the slideshow') !== false && !preg_match('/<script\b/i', $rendered),
