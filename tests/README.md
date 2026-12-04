@@ -1,0 +1,38 @@
+# Converter tests
+
+These check that the converter's output is markup the block editor accepts, on real Beaver
+Builder layouts, without touching a live site. They are development tools and are not needed
+on a site that only uses the plugin.
+
+## What you need
+
+- A throwaway WordPress install with WP-CLI and this plugin active. Its `home` option must be
+  `http://example.test`; the importer refuses to run anywhere else.
+- An export bundle of Beaver Builder layouts (`_bundle.json.gz`). Bundles hold client content,
+  so keep them out of this repository.
+- Node 18 or newer. Run `npm install` in this folder once.
+- For icons to convert, the throwaway site needs the same Font Awesome files the real site has
+  (`bb-plugin/fonts/fontawesome/` and `bb-ultimate-addon/modules/uabb-svg-animator/assets/lib/svg-icons/`).
+
+## Run
+
+```
+wp eval-file tests/import-layouts.php /path/to/_bundle.json.gz
+wp eval-file tests/convert-all.php /tmp/converted
+node tests/validate-blocks.cjs --wp=/path/to/wordpress /tmp/converted
+```
+
+1. `import-layouts.php` creates the posts, Themer layouts and saved templates from the bundle,
+   with their Beaver Builder data.
+2. `convert-all.php` converts every layout without saving and writes one `.html` file per
+   layout plus `summary.json` (unconverted modules, notes, empty layouts, errors).
+3. `validate-blocks.cjs` loads the block editor scripts from that WordPress install, parses
+   every file with `wp.blocks.parse()` and lists each block the editor would mark as invalid.
+   It exits 1 if a block is invalid or unregistered, or if any HTML sits outside a block. Use
+   `--allow-unregistered=gravityforms/form` for blocks from plugins the test site lacks.
+
+A change to the converter is ready when the validator reports 0 invalid and the list of
+unconverted modules in `summary.json` has not grown.
+
+`tools/validate-in-editor.py` (if present) is the companion check: it opens the real editor
+in a browser against a site whose pages have already been converted and saved.

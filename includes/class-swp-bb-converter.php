@@ -10,6 +10,8 @@ defined('ABSPATH') || exit;
 
 final class SWP_BB_Converter
 {
+    use SWP_BB_Extra_Modules;
+
     public const META_CONVERTED = '_swp_bb_converted';
     public const META_PREV_CONTENT = '_swp_bb_previous_content';
     public const META_PREV_TEMPLATE = '_swp_bb_previous_template';
@@ -77,6 +79,25 @@ final class SWP_BB_Converter
         foreach ($kids[''] ?? [] as $row) {
             if ($row['type'] === 'row') {
                 $b = $this->row($row, $kids);
+                if ($b !== '') {
+                    $blocks[] = $b;
+                }
+            }
+        }
+        if (!$blocks && empty($kids[''])) {
+            // A saved module or saved column has no row: its top node's parent is not part of the layout.
+            $roots = array_filter($nodes, static fn($n) => !isset($nodes[$n['parent']]));
+            usort($roots, static fn($a, $b) => $a['position'] <=> $b['position']);
+            foreach ($roots as $node) {
+                if ($node['type'] === 'module') {
+                    $b = $this->module($node);
+                } elseif ($node['type'] === 'column-group') {
+                    $b = $this->column_group($node, $kids);
+                } elseif ($node['type'] === 'column') {
+                    $b = implode("\n\n", $this->column_content($node, $kids));
+                } else {
+                    continue;
+                }
                 if ($b !== '') {
                     $blocks[] = $b;
                 }
@@ -228,7 +249,8 @@ final class SWP_BB_Converter
         }
         $attrs['layout'] = ['type' => ($s['content_width'] ?? 'fixed') === 'full' ? 'default' : 'constrained'];
         $padding = $this->spacing($s, 'padding', 'row');
-        $spacing = ['margin' => ['top' => '0', 'bottom' => '0']];
+        $margin = $this->spacing($s, 'margin', 'row');
+        $spacing = ['margin' => ['top' => $margin['top'] ?? '0', 'bottom' => $margin['bottom'] ?? '0']];
         if ($padding) {
             $spacing['padding'] = $padding;
         }
@@ -294,7 +316,17 @@ final class SWP_BB_Converter
         foreach ($cols as $col) {
             $columns[] = $this->column($col, $kids);
         }
-        return $this->block('core/columns', [], '<div class="wp-block-columns">', $columns, '</div>');
+        // Beaver Builder column margins are the gutters between columns; the Columns block has one gap setting instead.
+        $gap = 0.0;
+        foreach ($cols as $col) {
+            $gap = max($gap, (float)($col['settings']['margin_left'] ?? 0) + (float)($col['settings']['margin_right'] ?? 0));
+        }
+        $attrs = [];
+        if ($gap > 0) {
+            $g = rtrim(rtrim(number_format($gap, 2, '.', ''), '0'), '.') . 'px';
+            $attrs['style']['spacing']['blockGap'] = ['top' => $g, 'left' => $g];
+        }
+        return $this->block('core/columns', $attrs, '<div class="wp-block-columns">', $columns, '</div>');
     }
 
     private function column(array $col, array $kids): string
@@ -417,6 +449,11 @@ final class SWP_BB_Converter
                 $out = $this->block('core/separator', [], '<hr class="wp-block-separator has-alpha-channel-opacity"/>');
                 break;
             default:
+                $extra = $this->extra_module($type, $s);
+                if ($extra !== null) {
+                    $out = $extra;
+                    break;
+                }
                 $this->report['unconverted'][] = $type ?: 'unknown';
                 $out = $this->block('core/html', [], '<div class="swp-unconverted">' . esc_html(sprintf('Beaver Builder module "%s" could not be converted automatically. Rebuild this part with blocks.', $type)) . '</div>');
         }
@@ -1269,6 +1306,7 @@ final class SWP_BB_Converter
 
     private function icon_block(string $faClass, array $o): string
     {
+        $faClass = $this->icon_class($faClass);
         $svg = $this->fa_svg($faClass);
         if ($svg === '') {
             $this->report['unconverted'][] = 'icon ' . $faClass;
