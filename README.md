@@ -6,6 +6,7 @@ Builder and Beaver Themer onto the block editor and a block theme.
 ## What it includes
 
 - **Blocks:** content slider, icon, copyright. All server-rendered.
+- **Export:** `wp swp export` writes the site's content as portable files.
 - **Converter:** turns Beaver Builder layouts into core block markup, and Themer
   headers and footers into template parts. Beaver Builder data is left untouched, so
   any page can be restored.
@@ -59,6 +60,17 @@ WP_USER=admin WP_PASS='...' python3 tools/validate-in-editor.py https://site.tes
 ```
 
 Run it after converting. Anything it reports is a converter bug (see `CLAUDE.md`).
+
+## Taking content out of WordPress
+
+```
+wp swp export ~/site-export --media
+```
+
+writes every published page as structured JSON, HTML and Markdown, with menus, design
+tokens, templates, styles, redirects and the media files. The files need neither WordPress
+nor this plugin to read. `docs/portable-format.md` describes the format and
+`docs/ROADMAP.md` where this is going.
 
 ## Updates
 
