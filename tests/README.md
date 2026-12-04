@@ -67,3 +67,13 @@ wp eval-file tests/check-blocks.php
 
 Renders every block from the example in its `block.json` and fails on a PHP notice, an
 inline script, or a `block.json` without a title, description, example or defaults.
+
+## Eject
+
+```
+wp eval-file tests/check-eject.php /tmp/eject
+node tests/validate-blocks.cjs --wp=/path/to/wordpress /tmp/eject
+```
+
+Ejects a page holding one of every block of this plugin and checks that nothing of the
+plugin is left, that the text is still there, and that the result is valid block markup.

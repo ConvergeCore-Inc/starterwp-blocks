@@ -75,6 +75,16 @@ tokens, templates, styles, redirects and the media files. The files need neither
 nor this plugin to read. `docs/portable-format.md` describes the format and
 `docs/ROADMAP.md` where this is going. `examples/astro-starter/` builds a static site from an export.
 
+Two more commands help before a move:
+
+```
+wp swp report            # what would not move by itself: forms, shortcodes, raw HTML, plugin blocks
+wp swp eject --all       # replace this plugin's own blocks with core blocks (undo: wp swp eject --undo)
+```
+
+After an eject, content no longer needs this plugin. Anything a block computed on each page
+view (the year, time left, the list of headings) is frozen at its value on that day.
+
 ## Updates
 
 Sites get updates from this repository's GitHub Releases. The plugin checks for a newer
