@@ -81,6 +81,22 @@ A flag marks something that does not move by itself.
 | `unknown-block` | A block whose plugin is not active. Stored data is kept unchanged. |
 | `context-query` | A Query Loop that follows the page it is on (an archive), so it has no fixed list of posts. |
 
+## The same data over an API
+
+For a headless front end the plugin can serve this format from WordPress. It is off until
+you turn it on with `wp swp api enable` (or `define( 'SWP_PORTABLE_API', true );`).
+
+| Request | Returns |
+|---|---|
+| `GET /wp-json/starterwp/v1/site` | `site.json` |
+| `GET /wp-json/starterwp/v1/entries?type=page&page=1&per_page=100&modified_after=…` | The index, 100 at most per page, with `X-WP-Total` and `X-WP-TotalPages` headers |
+| `GET /wp-json/starterwp/v1/entries/<id>` | One entry |
+| `GET /wp-json/starterwp/v1/entry?path=/about/` | One entry, by its path |
+
+It is read-only and serves only what an anonymous visitor can already see. A private,
+password-protected or missing page all give the same 404. URLs are full by default; add
+`?relative=1` for root-relative ones, as in an export.
+
 ## Checking an export
 
 ```

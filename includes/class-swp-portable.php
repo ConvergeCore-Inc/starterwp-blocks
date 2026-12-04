@@ -883,21 +883,7 @@ final class SWP_Portable
         $home = untrailingslashit(home_url());
         $relative = empty($options['keep_urls']);
         // Internal URLs become root-relative so the files are not tied to this domain.
-        $localise = static function ($value) use (&$localise, $home, $relative) {
-            if (!$relative) {
-                return $value;
-            }
-            if (is_string($value)) {
-                return str_replace([set_url_scheme($home, 'https') . '/', set_url_scheme($home, 'http') . '/', str_replace('/', '\\/', set_url_scheme($home, 'https')) . '\\/'], ['/', '/', '\\/'], $value);
-            }
-            if (is_array($value)) {
-                return array_map($localise, $value);
-            }
-            if (is_object($value)) {
-                return (object)array_map($localise, get_object_vars($value));
-            }
-            return $value;
-        };
+        $localise = static fn($value) => $relative ? self::localise($value) : $value;
         $write = static function (string $file, $data) use ($dir): void {
             wp_mkdir_p(dirname($dir . '/' . $file));
             file_put_contents($dir . '/' . $file, is_string($data) ? $data : wp_json_encode($data, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) . "\n");
@@ -1016,6 +1002,35 @@ final class SWP_Portable
             $n += 1 + (isset($block['children']) ? self::count_blocks((array)$block['children']) : 0);
         }
         return $n;
+    }
+
+    /**
+     * Rewrites full URLs to this site as root-relative ones ("/about/") in every string of a value.
+     *
+     * @param mixed $value
+     * @return mixed
+     */
+    public static function localise($value)
+    {
+        if (is_string($value)) {
+            $home = untrailingslashit(home_url());
+            $https = set_url_scheme($home, 'https');
+            $http = set_url_scheme($home, 'http');
+            return str_replace([$https . '/', $http . '/', str_replace('/', '\\/', $https) . '\\/'], ['/', '/', '\\/'], $value);
+        }
+        if (is_array($value)) {
+            return array_map([self::class, 'localise'], $value);
+        }
+        if (is_object($value)) {
+            return (object)array_map([self::class, 'localise'], get_object_vars($value));
+        }
+        return $value;
+    }
+
+    /** Whether a post may appear in exports and the API: published, public type, no password. */
+    public static function is_public(?WP_Post $post): bool
+    {
+        return $post && $post->post_status === 'publish' && $post->post_password === '' && $post->post_type !== 'attachment' && is_post_type_viewable($post->post_type);
     }
 
     /** A safe, unique file name for a path: "/" is "index", "/about/team/" is "about/team". */
