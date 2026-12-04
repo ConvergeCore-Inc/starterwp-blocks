@@ -204,7 +204,8 @@ final class SWP_Portable
         switch ($name) {
             case 'core/html':
                 $attrs['content'] = trim($inner);
-                $this->flag($node, 'raw-html');
+                // A block holding only CSS carries presentation, not content.
+                $this->flag($node, trim(preg_replace('#<style\b.*?</style>|<link\b[^>]*>|<!--.*?-->#is', '', $inner)) === '' ? 'raw-css' : 'raw-html');
                 break;
             case 'core/shortcode':
                 $attrs['text'] = trim($inner);

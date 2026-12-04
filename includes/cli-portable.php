@@ -72,7 +72,7 @@ WP_CLI::add_command('swp', new class {
                 $where[$flag][] = $entry['path'];
             }
         }
-        $meaning = ['raw-html' => 'Custom HTML: passes through as-is', 'shortcode' => 'Shortcodes: exported as their output on the day', 'plugin-block' => 'Blocks from this or another plugin: need a matching component, or eject',
+        $meaning = ['raw-html' => 'Custom HTML: passes through as-is', 'raw-css' => 'Hand-written CSS kept beside the content it styles', 'shortcode' => 'Shortcodes: exported as their output on the day', 'plugin-block' => 'Blocks from this or another plugin: need a matching component, or eject',
             'unknown-block' => 'Blocks whose plugin is not active', 'context-query' => 'Post lists that follow the page they are on'];
         ksort($totals);
         WP_CLI::log(sprintf('%d published entries checked.', $entries));

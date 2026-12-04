@@ -77,3 +77,13 @@ node tests/validate-blocks.cjs --wp=/path/to/wordpress /tmp/eject
 
 Ejects a page holding one of every block of this plugin and checks that nothing of the
 plugin is left, that the text is still there, and that the result is valid block markup.
+
+## HTML modules
+
+```
+wp eval-file tests/check-html-modules.php /tmp/html-modules
+node tests/validate-blocks.cjs --wp=/path/to/wordpress /tmp/html-modules
+```
+
+Converts every Beaver Builder HTML module on the site and fails if any text was lost or
+reordered. Add `content` as a second argument to test that mode.

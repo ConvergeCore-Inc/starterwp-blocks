@@ -19,7 +19,7 @@ Stages 2 and 3 share one format (`docs/portable-format.md`), so a front end buil
 |---|---|
 | Use an existing block-data plugin or our own resolver? | Our own, limited to the blocks the converter emits. A plugin about leaving should not depend on another vendor's plugin. |
 | Reference front end | Astro first. It reads the exported files. It lives in `examples/astro-starter/` so it is tested with the format; it can move to its own repository later. |
-| Custom HTML blocks from Beaver Builder | Convert simple ones to real blocks; report the rest as `raw-html`. |
+| Custom HTML blocks from Beaver Builder | Headings, paragraphs, lists, images and wrappers become core blocks that keep their class names. Whatever cannot be a block without losing something stays Custom HTML and is reported as `raw-html`. Converting elements with inline styles is opt-in (`content` mode) because it changes how they look. |
 | Minimum WordPress version | Unchanged. Tabs use the core Tabs block where WordPress has it and fall back to Details blocks where it does not. |
 | Core Icon and Accordion | The core Icon block only accepts icons from WordPress's own set, so it cannot hold Font Awesome or Ultimate Addons icons; the `starterwp/icon` block stays. Accordions stay as Details blocks, which work on every supported version. |
 | Beaver Builder's own form modules | No form processor in this plugin. They become a placeholder with a note to rebuild in the site's form plugin. |
@@ -40,7 +40,9 @@ Stages 2 and 3 share one format (`docs/portable-format.md`), so a front end buil
 | 8 | Custom blocks: hover card, before/after, hotspots, rotating text. Pop-ups and off-canvas panels became core Details blocks; timeline is a core composition | Done |
 | 9 | Row and column features; saved rows to synced patterns | |
 | 10 | Eject (custom blocks to core blocks) and a "Leave WordPress" checklist | Done: `wp swp eject`, `wp swp report` |
+| 10b | Hand-written HTML modules to real blocks, where nothing is lost | Done. `swp_bb_html_conversion` filter: `lossless` (default), `content`, `off` |
 | 11 | Forms, commerce and events modules, per site | |
+| 12 | UberMenu (and similar menu-plugin shortcodes) to a core Navigation block | |
 
 ## Module inventory
 
