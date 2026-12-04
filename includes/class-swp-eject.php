@@ -159,18 +159,80 @@ final class SWP_Eject
                 }
                 $this->notes[] = 'Image hotspots became the image and a numbered list; the markers on the image are gone.';
                 return self::join([self::img($s('imageUrl'), $s('imageAlt')), self::ul($notes, true)]);
-            case 'starterwp/menu':
-                $ref = (int)($a['navigationRef'] ?? 0);
-                if (!$ref || get_post_type($ref) !== 'wp_navigation') {
-                    return '';
-                }
-                $this->notes[] = 'Menus now use the standard Navigation block, without the menu plugin\'s design.';
-                return '<!-- wp:navigation ' . serialize_block_attributes(['ref' => $ref, 'overlayMenu' => 'mobile']) . ' /-->';
             case 'starterwp/rotating-text':
                 $phrases = array_filter(array_map(static fn($p) => trim((string)$p), (array)($a['phrases'] ?? [])));
                 return self::h(trim($s('prefix') . ' ' . implode(', ', $phrases) . ' ' . $s('suffix')), (int)($a['level'] ?? 3));
         }
         return null;
+    }
+
+    // ---------------------------------------------------------------- mega menu
+
+    /**
+     * A Mega Menu as a core Navigation block. Each item becomes a link, or a submenu holding the links found in its
+     * panel; the text next to a link becomes that link's description.
+     */
+    private function menu_to_navigation(array $menu): string
+    {
+        $out = [];
+        $panels = false;
+        foreach ((array)($menu['innerBlocks'] ?? []) as $item) {
+            if (($item['blockName'] ?? '') !== 'starterwp/menu-item') {
+                continue;
+            }
+            $attrs = array_filter(['label' => trim((string)($item['attrs']['label'] ?? '')), 'url' => trim((string)($item['attrs']['url'] ?? '')), 'opensInNewTab' => !empty($item['attrs']['newTab']), 'kind' => 'custom']);
+            if (($attrs['label'] ?? '') === '') {
+                continue;
+            }
+            $links = [];
+            $this->menu_links((array)($item['innerBlocks'] ?? []), $links);
+            if (!$links) {
+                $out[] = '<!-- wp:navigation-link ' . serialize_block_attributes($attrs + ['isTopLevelLink' => true]) . ' /-->';
+                continue;
+            }
+            $panels = true;
+            $children = array_map(static fn($link) => '<!-- wp:navigation-link ' . serialize_block_attributes(array_filter($link) + ['kind' => 'custom']) . ' /-->', $links);
+            $out[] = '<!-- wp:navigation-submenu ' . serialize_block_attributes($attrs) . " -->\n" . implode("\n\n", $children) . "\n<!-- /wp:navigation-submenu -->";
+        }
+        if (!$out) {
+            return '';
+        }
+        if ($panels) {
+            $this->notes[] = 'Mega menu panels became ordinary drop-down menus: their columns, icons and automatic post lists are not part of a Navigation block.';
+        }
+        return '<!-- wp:navigation ' . serialize_block_attributes(['overlayMenu' => 'mobile']) . " -->\n" . implode("\n\n", $out) . "\n<!-- /wp:navigation -->";
+    }
+
+    /**
+     * The links inside a panel, in order. A box that holds one link and some text gives that link a description.
+     *
+     * @param array<int,array{label:string,url:string,description:string}> $links
+     */
+    private function menu_links(array $blocks, array &$links): void
+    {
+        foreach ($blocks as $block) {
+            $html = serialize_block($block);
+            $rendered = preg_replace('#<!--.*?-->#s', '', $html);
+            $isCard = strpos((string)($block['attrs']['className'] ?? ''), 'swp-menu-card') !== false;
+            if (!$isCard && !empty($block['innerBlocks'])) {
+                $this->menu_links($block['innerBlocks'], $links);
+                continue;
+            }
+            if (!preg_match_all('#<a\b[^>]*\bhref="([^"]*)"[^>]*>(.*?)</a>#is', $rendered, $found, PREG_SET_ORDER)) {
+                continue;
+            }
+            foreach ($found as $i => $a) {
+                $label = trim(html_entity_decode(wp_strip_all_tags($a[2]), ENT_QUOTES, 'UTF-8'));
+                if ($label === '') {
+                    continue;
+                }
+                $description = '';
+                if ($isCard && $i === 0 && count($found) === 1) {
+                    $description = trim(preg_replace('/\s+/', ' ', html_entity_decode(wp_strip_all_tags(str_replace($a[0], '', $rendered)), ENT_QUOTES, 'UTF-8')));
+                }
+                $links[] = ['label' => $label, 'url' => html_entity_decode($a[1], ENT_QUOTES, 'UTF-8'), 'description' => $description];
+            }
+        }
     }
 
     // ---------------------------------------------------------------- content
@@ -194,6 +256,12 @@ final class SWP_Eject
                 return $id ? $m[1] . '<' . $m[2] . $m[3] . ' id="' . esc_attr($id) . '">' . $m[4] . '</' . $m[2] . '>' : $m[0];
             }, $content);
         }
+        // A Mega Menu holds other blocks, so it is replaced as a whole, before the blocks that stand alone.
+        $content = preg_replace_callback('#<!-- wp:starterwp/menu(?:\s+\{.*?\})?\s*-->.*?<!-- /wp:starterwp/menu -->#s', function ($m) use (&$changed) {
+            $parsed = parse_blocks($m[0]);
+            $changed += 1 + count($parsed[0]['innerBlocks'] ?? []);
+            return $this->menu_to_navigation($parsed[0] ?? []);
+        }, $content);
         $out = preg_replace_callback('#<!-- wp:(starterwp/[a-z-]+)(\s+(\{.*?\}))?\s*/-->#s', function ($m) use (&$changed) {
             $attrs = isset($m[3]) ? json_decode($m[3], true) : [];
             $type = WP_Block_Type_Registry::get_instance()->get_registered($m[1]);

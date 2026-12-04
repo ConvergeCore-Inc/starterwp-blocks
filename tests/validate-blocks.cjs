@@ -87,14 +87,15 @@ if (!blocks || !blockLibrary) {
 }
 blockLibrary.registerCoreBlocks();
 
-// This plugin's blocks are rendered by PHP, so they save nothing.
+// This plugin's blocks are rendered by PHP, so they save nothing; one that holds other blocks saves only those.
 const blocksDir = path.join(__dirname, '..', 'blocks');
 for (const name of fs.existsSync(blocksDir) ? fs.readdirSync(blocksDir) : []) {
 	const metaFile = path.join(blocksDir, name, 'block.json');
 	if (!fs.existsSync(metaFile)) continue;
 	const meta = JSON.parse(fs.readFileSync(metaFile, 'utf8'));
 	if (!blocks.getBlockType(meta.name)) {
-		blocks.registerBlockType(meta.name, { apiVersion: meta.apiVersion || 3, title: meta.title || meta.name, category: meta.category || 'widgets', attributes: meta.attributes || {}, supports: meta.supports || {}, edit: () => null, save: () => null });
+		blocks.registerBlockType(meta.name, { apiVersion: meta.apiVersion || 3, title: meta.title || meta.name, category: meta.category || 'widgets', attributes: meta.attributes || {}, supports: meta.supports || {}, edit: () => null,
+			save: (meta.allowedBlocks || meta.parent) ? () => win.wp.element.createElement(win.wp.blockEditor.InnerBlocks.Content) : () => null });
 	}
 }
 

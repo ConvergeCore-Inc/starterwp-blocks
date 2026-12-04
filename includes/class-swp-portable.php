@@ -233,14 +233,6 @@ final class SWP_Portable
                     array_pop($this->refStack);
                 }
                 break;
-            case 'starterwp/menu':
-                // The links travel as data, whatever plugin draws the menu.
-                $ref = (int)($attrs['navigationRef'] ?? 0);
-                $nav = $ref ? get_post($ref) : null;
-                if ($nav && $nav->post_type === 'wp_navigation') {
-                    $children = $this->blocks((string)$nav->post_content);
-                }
-                break;
             case 'core/navigation':
                 $ref = (int)($attrs['ref'] ?? 0);
                 $nav = $ref ? get_post($ref) : null;

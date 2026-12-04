@@ -22,14 +22,14 @@ add_action('init', static function () {
     wp_register_script(
         'swp-blocks-editor',
         SWP_BLOCKS_URL . 'assets/editor.js',
-        ['wp-blocks', 'wp-element', 'wp-block-editor', 'wp-components', 'wp-i18n', 'wp-server-side-render'],
+        ['wp-blocks', 'wp-element', 'wp-block-editor', 'wp-components', 'wp-data', 'wp-i18n', 'wp-server-side-render'],
         SWP_BLOCKS_VERSION,
         true
     );
     wp_add_inline_script('swp-blocks-editor', 'window.swpSiteName = ' . wp_json_encode(get_bloginfo('name')) . ';', 'before');
     // Blocks with their own editor code in assets/editor.js. Every other folder in blocks/ gets a generated editor:
     // a live preview plus a settings panel built from the attributes in its block.json.
-    $handWritten = ['content-slider', 'icon', 'copyright'];
+    $handWritten = ['content-slider', 'icon', 'copyright', 'menu', 'menu-item'];
     $generic = [];
     foreach (glob(SWP_BLOCKS_DIR . '/blocks/*/block.json') ?: [] as $file) {
         $type = register_block_type(dirname($file));

@@ -59,6 +59,9 @@ These keep the blocks easy for both people and AI agents to read and edit.
 
 - Custom blocks are rendered by PHP (`render.php`) and store their content as
   attributes. They do not save HTML into the post.
+- A block that holds other blocks (`starterwp/menu`, `starterwp/menu-item`) saves only
+  those inner blocks, never markup of its own. It declares `allowedBlocks` or `parent`
+  in `block.json` and has its editor in `assets/editor.js`.
 - Every `block.json` has a clear `title` and `description`, typed attributes with
   defaults (and `enum` where only certain values are valid), and an `example`.
 - All content is present in the server-rendered HTML. Nothing a reader needs may
@@ -107,7 +110,8 @@ Where handlers live, one method per module:
   `core_module()`. Put new core mappings here.
 - `includes/trait-swp-bb-themer.php`: Themer modules, field connections, layouts.
 - `includes/trait-swp-bb-html.php`: hand-written HTML modules.
-- `includes/trait-swp-bb-menus.php`: menu-plugin shortcodes (UberMenu, Max Mega Menu).
+- `includes/trait-swp-bb-menus.php`: menu-plugin shortcodes. UberMenu becomes the Mega Menu
+  block with its look read from the old CSS; Max Mega Menu becomes core Navigation.
 
 Things a conversion cannot keep are written to the conversion notes, never dropped
 silently: custom bullet icons, carousels and sliders (they become galleries, quote lists

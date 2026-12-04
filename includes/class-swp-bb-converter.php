@@ -1353,8 +1353,11 @@ final class SWP_BB_Converter
 
     private function icon_block(string $faClass, array $o): string
     {
-        $faClass = $this->icon_class($faClass);
-        $svg = $this->fa_svg($faClass);
+        $svg = $this->svg_from_folders($faClass);
+        if ($svg === '') {
+            $faClass = $this->icon_class($faClass);
+            $svg = $this->fa_svg($faClass);
+        }
         if ($svg === '') {
             $this->report['unconverted'][] = 'icon ' . $faClass;
             return '';
@@ -1601,6 +1604,57 @@ final class SWP_BB_Converter
     }
 
     /** Font Awesome icon → standalone SVG, from the copies of Font Awesome shipped with UABB or Beaver Builder. */
+    /**
+     * An icon from a folder of SVG files laid out like a Font Awesome download: <folder>/<style>/<name>.svg, for
+     * example svgs/solid/server.svg or svgs/sharp-regular/gear-code.svg. This is how icons that exist only in a
+     * newer or paid icon set (which this plugin cannot ship) are converted: put the set's "svgs" folder in
+     * wp-content/uploads/fontawesome/, or name the folder with the swp_bb_icon_svg_folders filter.
+     */
+    private function svg_from_folders(string $class): string
+    {
+        static $folders = null;
+        if ($folders === null) {
+            $uploads = wp_get_upload_dir()['basedir'] ?? '';
+            $folders = array_values(array_filter((array)apply_filters('swp_bb_icon_svg_folders', [$uploads . '/fontawesome/svgs', $uploads . '/fontawesome']), 'is_dir'));
+        }
+        if (!$folders || !preg_match_all('/\bfa-([a-z0-9-]+)/', $class, $m)) {
+            return '';
+        }
+        $families = ['sharp-duotone', 'sharp', 'duotone'];
+        $weights = ['solid', 'regular', 'light', 'thin', 'brands'];
+        $words = array_merge($families, $weights, ['classic']);
+        $names = array_values(array_diff($m[1], $words, ['fw', 'lg', 'xl', '2x', '3x', 'spin', 'pulse']));
+        if (!$names) {
+            return '';
+        }
+        $family = in_array('sharp', $m[1], true) && in_array('duotone', $m[1], true) ? 'sharp-duotone' : (current(array_intersect($families, $m[1])) ?: '');
+        $weight = current(array_intersect($weights, $m[1])) ?: (preg_match('/\bfar\b/', $class) ? 'regular' : (preg_match('/\bfab\b/', $class) ? 'brands' : (preg_match('/\bfal\b/', $class) ? 'light' : 'solid')));
+        $styles = array_unique(array_filter([$family !== '' ? $family . '-' . $weight : $weight, $family === 'duotone' ? 'duotone' : '', $family !== '' ? $family : '']));
+        foreach ($folders as $folder) {
+            foreach ($styles as $style) {
+                $file = $folder . '/' . $style . '/' . $names[0] . '.svg';
+                if (!is_readable($file)) {
+                    continue;
+                }
+                $svg = (string)file_get_contents($file);
+                if (!preg_match('/viewBox="([\d.\s-]+)"/i', $svg, $box) || !preg_match_all('/<path\b[^>]*>/i', $svg, $paths)) {
+                    continue;
+                }
+                $out = '';
+                foreach ($paths[0] as $path) {
+                    if (preg_match('/\bd="([^"]+)"/', $path, $d)) {
+                        // The lighter layer of a two-tone icon.
+                        $out .= '<path' . (preg_match('/class="[^"]*fa-secondary/', $path) || preg_match('/\bopacity="/', $path) ? ' opacity=".4"' : '') . ' d="' . esc_attr($d[1]) . '"/>';
+                    }
+                }
+                if ($out !== '') {
+                    return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="' . esc_attr(trim($box[1])) . '">' . $out . '</svg>';
+                }
+            }
+        }
+        return '';
+    }
+
     public function fa_svg(string $class): string
     {
         // Ultimate Addons' own icon font and WordPress Dashicons ship as SVG fonts with named glyphs.

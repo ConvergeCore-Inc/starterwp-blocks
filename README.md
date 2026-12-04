@@ -6,7 +6,7 @@ Builder and Beaver Themer onto the block editor and a block theme.
 ## What it includes
 
 - **Blocks:** content slider, icon, copyright, countdown, counter, progress bars, map, star rating, share links,
-  table of contents, hover card, before/after image, image hotspots, rotating text, menu (keeps UberMenu's design, falls back to Navigation). All server-rendered, and
+  table of contents, hover card, before/after image, image hotspots, rotating text, mega menu (a bar whose items open panels made of any blocks). All server-rendered, and
   complete without JavaScript.
 - **Export:** `wp swp export` writes the site's content as portable files.
 - **Converter:** turns Beaver Builder layouts into core block markup, and Themer

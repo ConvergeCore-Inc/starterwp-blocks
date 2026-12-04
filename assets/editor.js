@@ -142,6 +142,62 @@
 		save: function () { return null; }
 	});
 
+	/* ---------------------------------------------------------------- Mega menu */
+
+	// The menu and its items hold other blocks, so they are edited in place: the bar is a row of items, and the
+	// selected item shows its panel underneath, where any blocks can be added.
+	function settingsFor(name, props, skip) {
+		var defs = (wp.blocks.getBlockType(name) || {}).attributes || {};
+		return Object.keys(defs).filter(function (key) { return ['lock', 'metadata', 'className', 'style', 'align', 'anchor'].concat(skip || []).indexOf(key) === -1; }).map(function (key) {
+			return fieldFor(key, defs[key], props.attributes[key], function (v) { var next = {}; next[key] = v; props.setAttributes(next); });
+		});
+	}
+	registerBlockType('starterwp/menu', {
+		edit: function (props) {
+			var a = props.attributes;
+			var style = {
+				'--swp-menu-color': a.textColor || undefined, '--swp-menu-active-color': a.activeTextColor || undefined, '--swp-menu-active-background': a.activeBackground || undefined,
+				'--swp-menu-background': a.barBackground || undefined, '--swp-menu-font-size': a.fontSize || undefined, '--swp-menu-font-weight': a.fontWeight || undefined,
+				'--swp-menu-transform': a.uppercase ? 'uppercase' : undefined, '--swp-menu-panel-background': a.panelBackground || undefined, '--swp-menu-panel-color': a.panelTextColor || undefined,
+				'--swp-menu-panel-border': a.panelBorder || undefined, '--swp-menu-panel-radius': a.panelRadius || undefined, '--swp-menu-panel-padding': a.panelPadding || undefined, '--swp-menu-accent': a.accentColor || undefined
+			};
+			var blockProps = be.useBlockProps({ className: 'swp-menu is-js is-justify-' + (a.justify || 'left'), style: style });
+			var inner = be.useInnerBlocksProps({ className: 'swp-menu__list' }, {
+				allowedBlocks: ['starterwp/menu-item'], orientation: 'horizontal',
+				template: [['starterwp/menu-item', { label: __('Menu item', 'starterwp-blocks') }]],
+				renderAppender: be.InnerBlocks.ButtonBlockAppender
+			});
+			return el(Fragment, null,
+				el(be.InspectorControls, null, el(c.PanelBody, { title: __('Menu settings', 'starterwp-blocks') }, settingsFor('starterwp/menu', props))),
+				el('nav', blockProps, el('ul', inner))
+			);
+		},
+		save: function () { return el(be.InnerBlocks.Content); }
+	});
+	registerBlockType('starterwp/menu-item', {
+		edit: function (props) {
+			var a = props.attributes;
+			var open = wp.data.useSelect(function (select) {
+				return props.isSelected || select('core/block-editor').hasSelectedInnerBlock(props.clientId, true);
+			}, [props.isSelected, props.clientId]);
+			var blockProps = be.useBlockProps({ className: 'swp-menu__item has-panel' + (open ? ' is-open' : '') });
+			var inner = be.useInnerBlocksProps({ className: 'swp-menu__panel' }, { templateLock: false, renderAppender: be.InnerBlocks.ButtonBlockAppender });
+			return el(Fragment, null,
+				el(be.InspectorControls, null, el(c.PanelBody, { title: __('Menu item', 'starterwp-blocks') },
+					el(c.TextControl, { label: __('Label', 'starterwp-blocks'), value: a.label || '', onChange: function (v) { props.setAttributes({ label: v }); }, __nextHasNoMarginBottom: true }),
+					el(c.TextControl, { label: __('Link', 'starterwp-blocks'), help: __('Leave empty for an item that only opens its panel.', 'starterwp-blocks'), type: 'url', value: a.url || '', onChange: function (v) { props.setAttributes({ url: v }); }, __nextHasNoMarginBottom: true }),
+					el(c.ToggleControl, { label: __('Open in new tab', 'starterwp-blocks'), checked: !!a.newTab, onChange: function (v) { props.setAttributes({ newTab: v }); }, __nextHasNoMarginBottom: true }),
+					el('p', null, __('Blocks placed inside this item become its panel. Select the item to see it.', 'starterwp-blocks'))
+				)),
+				el('li', blockProps,
+					el('span', { className: 'swp-menu__link' }, a.label || __('Menu item', 'starterwp-blocks')),
+					open ? el('div', inner) : null
+				)
+			);
+		},
+		save: function () { return el(be.InnerBlocks.Content); }
+	});
+
 	/* ---------------------------------------------------------------- Blocks with a generated editor */
 
 	// Every block listed in window.swpGenericBlocks gets a live server-rendered preview and a settings panel built
