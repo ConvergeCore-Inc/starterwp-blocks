@@ -1,0 +1,43 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "starterwp/map",
+	"title": "Map",
+	"category": "embed",
+	"icon": "location-alt",
+	"description": "A map of an address. The address is also shown as a link, so it works without the embedded map.",
+	"textdomain": "starterwp-blocks",
+	"attributes": {
+		"address": {
+			"type": "string",
+			"default": ""
+		},
+		"title": {
+			"type": "string",
+			"default": ""
+		},
+		"height": {
+			"type": "number",
+			"default": 400
+		},
+		"zoom": {
+			"type": "number",
+			"default": 14
+		}
+	},
+	"example": {
+		"attributes": {
+			"address": "1600 Pennsylvania Avenue NW, Washington, DC"
+		}
+	},
+	"supports": {
+		"html": false,
+		"anchor": true,
+		"spacing": {
+			"margin": true
+		}
+	},
+	"editorScript": "swp-blocks-editor",
+	"render": "file:./render.php",
+	"style": "file:./style.css"
+}

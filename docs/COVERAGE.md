@@ -1,9 +1,9 @@
 # Module coverage
 
 Every module type in Beaver Builder 2.10.2, Beaver Themer 1.5.2.4 and Ultimate Addons 1.37.9, and what the converter does with it.
-**85 of 177 handled.** Generated from the plugin folders; `wp swp-bb coverage` shows the same for the modules a site actually uses.
+**110 of 177 handled.** Generated from the plugin folders; `wp swp-bb coverage` shows the same for the modules a site actually uses.
 
-## Beaver Builder (28 of 42 handled)
+## Beaver Builder (34 of 42 handled)
 
 | Module | Status | Plan |
 |---|---|---|
@@ -17,7 +17,7 @@ Every module type in Beaver Builder 2.10.2, Beaver Themer 1.5.2.4 and Ultimate A
 | `callout` | Handled |  |
 | `contact-form` | Planned | Placeholder: rebuild in the site's form plugin |
 | `content-slider` | Handled |  |
-| `countdown` | Planned | Custom block: Countdown |
+| `countdown` | Handled |  |
 | `cta` | Handled |  |
 | `gallery` | Handled |  |
 | `heading` | Handled |  |
@@ -25,11 +25,11 @@ Every module type in Beaver Builder 2.10.2, Beaver Themer 1.5.2.4 and Ultimate A
 | `icon` | Handled |  |
 | `icon-group` | Handled |  |
 | `list` | Handled |  |
-| `login-form` | Planned | Core Login/out block |
-| `map` | Planned | Custom block: Map |
+| `login-form` | Handled |  |
+| `map` | Handled |  |
 | `menu` | Handled |  |
 | `north-commerce` | Planned | That plugin's own blocks, when a site needs it |
-| `numbers` | Planned | Custom block: Counter |
+| `numbers` | Handled |  |
 | `photo` | Handled |  |
 | `post-carousel` | Handled |  |
 | `post-grid` | Handled |  |
@@ -41,8 +41,8 @@ Every module type in Beaver Builder 2.10.2, Beaver Themer 1.5.2.4 and Ultimate A
 | `separator` | Handled |  |
 | `sidebar` | Planned | Legacy Widget block or placeholder |
 | `slideshow` | Handled |  |
-| `social-buttons` | Planned | Custom block: Share buttons |
-| `star-rating` | Planned | Custom block: Star rating |
+| `social-buttons` | Handled |  |
+| `star-rating` | Handled |  |
 | `subscribe-form` | Planned | Placeholder: rebuild in the site's form plugin |
 | `tabs` | Handled |  |
 | `testimonials` | Handled |  |
@@ -121,7 +121,7 @@ Every module type in Beaver Builder 2.10.2, Beaver Themer 1.5.2.4 and Ultimate A
 | `fl-woo-products` | Planned | That plugin's own blocks, when a site needs it |
 | `fl-woo-related-products` | Planned | That plugin's own blocks, when a site needs it |
 
-## Ultimate Addons (44 of 74 handled)
+## Ultimate Addons (63 of 74 handled)
 
 | Module | Status | Plan |
 |---|---|---|
@@ -134,31 +134,31 @@ Every module type in Beaver Builder 2.10.2, Beaver Themer 1.5.2.4 and Ultimate A
 | `creative-link` | Handled |  |
 | `dual-button` | Handled |  |
 | `dual-color-heading` | Handled |  |
-| `fancy-text` | Planned | Custom block: Rotating text |
-| `flip-box` | Planned | Custom block: Hover card |
-| `google-map` | Planned | Custom block: Map |
-| `ihover` | Planned | Custom block: Hover card |
+| `fancy-text` | Handled |  |
+| `flip-box` | Handled |  |
+| `google-map` | Handled |  |
+| `ihover` | Handled |  |
 | `image-icon` | Handled |  |
 | `image-separator` | Handled |  |
 | `info-banner` | Handled |  |
 | `info-box` | Handled |  |
-| `info-circle` | Planned | Custom block: Progress bar |
+| `info-circle` | Handled |  |
 | `info-list` | Handled |  |
 | `info-table` | Handled |  |
-| `interactive-banner-1` | Planned | Custom block: Hover card |
-| `interactive-banner-2` | Planned | Custom block: Hover card |
+| `interactive-banner-1` | Handled |  |
+| `interactive-banner-2` | Handled |  |
 | `list-icon` | Handled |  |
 | `mailchimp-subscribe-form` | Planned | Placeholder: rebuild in the site's form plugin |
-| `modal-popup` | Planned | Custom block: Modal |
+| `modal-popup` | Handled |  |
 | `photo-gallery` | Handled |  |
 | `pricing-box` | Handled |  |
-| `progress-bar` | Planned | Custom block: Progress bar |
+| `progress-bar` | Handled |  |
 | `ribbon` | Handled |  |
-| `slide-box` | Planned | Custom block: Hover card |
+| `slide-box` | Handled |  |
 | `spacer-gap` | Handled |  |
 | `team` | Handled |  |
 | `uabb-advanced-menu` | Handled |  |
-| `uabb-beforeafterslider` | Planned | Custom block: Before/after image |
+| `uabb-beforeafterslider` | Handled |  |
 | `uabb-business-hours` | Handled |  |
 | `uabb-business-reviews` | Planned | Placeholder: use a reviews plugin |
 | `uabb-button` | Handled |  |
@@ -167,30 +167,30 @@ Every module type in Beaver Builder 2.10.2, Beaver Themer 1.5.2.4 and Ultimate A
 | `uabb-contact-form` | Planned | Placeholder: rebuild in the site's form plugin |
 | `uabb-contact-form7` | Planned | That form plugin's block or shortcode |
 | `uabb-content-toggle` | Handled |  |
-| `uabb-countdown` | Planned | Custom block: Countdown |
+| `uabb-countdown` | Handled |  |
 | `uabb-devices` | Handled |  |
 | `uabb-faq` | Handled |  |
 | `uabb-fluent-form-styler` | Planned | That form plugin's block or shortcode |
 | `uabb-gravity-form` | Handled |  |
 | `uabb-heading` | Handled |  |
-| `uabb-hotspot` | Planned | Custom block: Image hotspots |
+| `uabb-hotspot` | Handled |  |
 | `uabb-how-to` | Handled |  |
 | `uabb-image-carousel` | Handled |  |
-| `uabb-login-form` | Planned | Core Login/out block |
+| `uabb-login-form` | Handled |  |
 | `uabb-marketing-button` | Handled |  |
-| `uabb-numbers` | Planned | Custom block: Counter |
-| `uabb-off-canvas` | Planned | Custom block: Modal |
+| `uabb-numbers` | Handled |  |
+| `uabb-off-canvas` | Handled |  |
 | `uabb-photo` | Handled |  |
 | `uabb-price-list` | Handled |  |
 | `uabb-registration-form` | Planned | Placeholder: rebuild in the site's form plugin |
 | `uabb-retina-image` | Handled |  |
 | `uabb-search` | Handled |  |
 | `uabb-separator` | Handled |  |
-| `uabb-social-share` | Planned | Custom block: Share buttons |
-| `uabb-star-rating` | Planned | Custom block: Star rating |
+| `uabb-social-share` | Handled |  |
+| `uabb-star-rating` | Handled |  |
 | `uabb-svg-animator` | Handled |  |
 | `uabb-table` | Handled |  |
-| `uabb-table-of-contents` | Planned | Custom block: Table of contents |
+| `uabb-table-of-contents` | Handled |  |
 | `uabb-timeline` | Handled |  |
 | `uabb-video` | Handled |  |
 | `uabb-video-gallery` | Handled |  |

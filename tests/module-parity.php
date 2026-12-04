@@ -69,6 +69,12 @@ $found = static function (string $html) use (&$markers): array {
     return array_values(array_unique($m[0]));
 };
 
+// Text a conversion is known not to keep, with the reason. Anything else that is lost fails the run.
+$accepted = [
+    'login-form' => 'becomes the WordPress login block, which has its own labels',
+    'uabb-login-form' => 'becomes the WordPress login block, which has its own labels',
+    'uabb-table-of-contents' => 'the table of contents is built from the page it is on; this test renders it without a page',
+];
 $converter = new SWP_BB_Converter();
 $summary = ['modules' => 0, 'handled' => 0, 'unhandled' => [], 'lost_text' => [], 'errors' => [], 'notes' => [], 'per_module' => []];
 $slugs = array_keys(FLBuilderModel::$modules);
@@ -111,7 +117,7 @@ foreach ($slugs as $slug) {
     $summary['modules']++;
     if ($row['handled']) {
         $summary['handled']++;
-        if ($row['lost']) {
+        if ($row['lost'] && !isset($accepted[$slug])) {
             $summary['lost_text'][$slug] = $row['lost'];
         }
     } else {

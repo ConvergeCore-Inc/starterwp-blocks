@@ -1,0 +1,49 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "starterwp/counter",
+	"title": "Counter",
+	"category": "widgets",
+	"icon": "chart-bar",
+	"description": "A highlighted number with optional text before and after it, such as \"Over 500 customers\".",
+	"textdomain": "starterwp-blocks",
+	"attributes": {
+		"value": {
+			"type": "number",
+			"default": 0
+		},
+		"prefix": {
+			"type": "string",
+			"default": ""
+		},
+		"suffix": {
+			"type": "string",
+			"default": ""
+		},
+		"before": {
+			"type": "string",
+			"default": ""
+		},
+		"after": {
+			"type": "string",
+			"default": ""
+		}
+	},
+	"example": {
+		"attributes": {
+			"value": 500,
+			"suffix": "+",
+			"after": "customers"
+		}
+	},
+	"supports": {
+		"html": false,
+		"anchor": true,
+		"spacing": {
+			"margin": true
+		}
+	},
+	"editorScript": "swp-blocks-editor",
+	"render": "file:./render.php",
+	"style": "file:./style.css"
+}

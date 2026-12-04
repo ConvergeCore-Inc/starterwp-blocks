@@ -1,0 +1,52 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "starterwp/rotating-text",
+	"title": "Rotating Text",
+	"category": "text",
+	"icon": "update",
+	"description": "A heading in which one part cycles through several phrases. Every phrase is in the page; without JavaScript they are listed.",
+	"textdomain": "starterwp-blocks",
+	"attributes": {
+		"prefix": {
+			"type": "string",
+			"default": ""
+		},
+		"phrases": {
+			"type": "array",
+			"default": [],
+			"items": {
+				"type": "string"
+			}
+		},
+		"suffix": {
+			"type": "string",
+			"default": ""
+		},
+		"level": {
+			"type": "number",
+			"default": 3
+		}
+	},
+	"example": {
+		"attributes": {
+			"prefix": "We build",
+			"phrases": [
+				"websites",
+				"stores",
+				"tools"
+			]
+		}
+	},
+	"supports": {
+		"html": false,
+		"anchor": true,
+		"spacing": {
+			"margin": true
+		}
+	},
+	"editorScript": "swp-blocks-editor",
+	"render": "file:./render.php",
+	"style": "file:./style.css",
+	"viewScript": "file:./view.js"
+}

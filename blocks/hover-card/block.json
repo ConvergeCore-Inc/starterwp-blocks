@@ -1,0 +1,77 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "starterwp/hover-card",
+	"title": "Hover Card",
+	"category": "design",
+	"icon": "image-flip-horizontal",
+	"description": "A card with a front and a back. The back shows on hover or keyboard focus; on touch screens and with reduced motion both sides are shown.",
+	"textdomain": "starterwp-blocks",
+	"attributes": {
+		"imageUrl": {
+			"type": "string",
+			"default": ""
+		},
+		"imageAlt": {
+			"type": "string",
+			"default": ""
+		},
+		"frontTitle": {
+			"type": "string",
+			"default": ""
+		},
+		"frontText": {
+			"type": "string",
+			"default": ""
+		},
+		"backTitle": {
+			"type": "string",
+			"default": ""
+		},
+		"backText": {
+			"type": "string",
+			"default": ""
+		},
+		"buttonText": {
+			"type": "string",
+			"default": ""
+		},
+		"buttonUrl": {
+			"type": "string",
+			"default": ""
+		},
+		"headingLevel": {
+			"type": "number",
+			"default": 3
+		},
+		"effect": {
+			"type": "string",
+			"enum": [
+				"flip",
+				"slide",
+				"fade"
+			],
+			"default": "fade"
+		}
+	},
+	"example": {
+		"attributes": {
+			"frontTitle": "Our service",
+			"frontText": "Hover to learn more.",
+			"backTitle": "What you get",
+			"backText": "A short description.",
+			"buttonText": "Learn more",
+			"buttonUrl": "#"
+		}
+	},
+	"supports": {
+		"html": false,
+		"anchor": true,
+		"spacing": {
+			"margin": true
+		}
+	},
+	"editorScript": "swp-blocks-editor",
+	"render": "file:./render.php",
+	"style": "file:./style.css"
+}

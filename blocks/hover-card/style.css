@@ -1,0 +1,10 @@
+.swp-hover-card { display: grid; gap: 1em; }
+.swp-hover-card__image { display: block; max-width: 100%; height: auto; }
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+	.swp-hover-card { gap: 0; overflow: hidden; }
+	.swp-hover-card > * { grid-area: 1 / 1; transition: opacity 0.3s, transform 0.4s; }
+	.swp-hover-card__back { opacity: 0; display: flex; flex-direction: column; justify-content: center; background: var(--wp--preset--color--base, #fff); padding: 1em; }
+	.swp-hover-card.is-effect-slide .swp-hover-card__back { transform: translateY(100%); opacity: 1; }
+	.swp-hover-card.is-effect-flip .swp-hover-card__back { transform: rotateY(90deg); }
+	.swp-hover-card:hover .swp-hover-card__back, .swp-hover-card:focus-within .swp-hover-card__back, .swp-hover-card:focus .swp-hover-card__back { opacity: 1; transform: none; }
+}
