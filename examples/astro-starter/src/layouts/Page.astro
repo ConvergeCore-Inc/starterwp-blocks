@@ -1,0 +1,39 @@
+---
+import Block from '../components/Block.astro';
+import { site, part, styles } from '../lib/content.js';
+
+const { entry } = Astro.props;
+const title = entry.seo?.title || `${entry.title} | ${site.name}`;
+const header = part('header');
+const footer = part('footer');
+---
+<!doctype html>
+<html lang={site.language || 'en'}>
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<title>{title}</title>
+		{entry.seo?.description && <meta name="description" content={entry.seo.description} />}
+		{entry.seo?.canonical && <link rel="canonical" href={entry.seo.canonical} />}
+		{entry.seo?.noindex && <meta name="robots" content="noindex" />}
+		<style is:inline set:html={styles}></style>
+		<style is:inline>
+			body { margin: 0; }
+			.swp-flex { display: flex; flex-wrap: wrap; gap: var(--wp--style--block-gap, 1.2rem); }
+			.swp-grid { display: grid; gap: var(--wp--style--block-gap, 1.2rem); }
+			.swp-constrained > :not(.alignfull):not(.alignwide) { max-width: var(--wp--style--global--content-size, 720px); margin-left: auto; margin-right: auto; }
+			.swp-constrained > .alignwide { max-width: var(--wp--style--global--wide-size, 1200px); margin-left: auto; margin-right: auto; }
+			.wp-block-columns { display: flex; flex-wrap: wrap; gap: var(--wp--style--block-gap, 2em); }
+			.wp-block-column { flex: 1 1 0; min-width: 0; }
+			@media (max-width: 781px) { .wp-block-column { flex-basis: 100% !important; } .swp-grid { grid-template-columns: 1fr !important; } }
+			img { max-width: 100%; height: auto; }
+		</style>
+	</head>
+	<body>
+		{header.length > 0 && <header class="wp-block-template-part">{header.map((block) => <Block block={block} />)}</header>}
+		<main class="swp-constrained">
+			{entry.blocks.map((block) => <Block block={block} />)}
+		</main>
+		{footer.length > 0 && <footer class="wp-block-template-part">{footer.map((block) => <Block block={block} />)}</footer>}
+	</body>
+</html>

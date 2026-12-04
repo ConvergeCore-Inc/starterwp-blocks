@@ -1,0 +1,14 @@
+{
+  "name": "starterwp-astro-starter",
+  "private": true,
+  "type": "module",
+  "description": "Builds a static site from a StarterWP Blocks export. No WordPress needed at build time or at run time.",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "check": "node check.mjs"
+  },
+  "dependencies": {
+    "astro": "^5.0.0"
+  }
+}

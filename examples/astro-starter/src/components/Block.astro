@@ -1,0 +1,62 @@
+---
+/**
+ * Renders one block from the portable format, and its children.
+ *
+ * Text, headings, images, buttons and the layout blocks are built here from the block's attributes alone.
+ * Anything else falls back to the `html` the export carries for every leaf and every server-rendered block, so
+ * a block with no component still shows.
+ */
+import { design, layout } from '../lib/style.js';
+
+const { block } = Astro.props;
+const a = block.attrs || {};
+const kids = block.children || [];
+const name = block.name;
+const d = (base = []) => design(a, base);
+const container = (base = []) => {
+	const l = layout(a);
+	const x = design(a, [...base, ...l.cls]);
+	return { class: x.class, style: [x.style, ...l.css].filter(Boolean).join(';') || undefined };
+};
+const Heading = `h${Math.min(6, Math.max(1, a.level || 2))}`;
+const GroupTag = a.tagName || 'div';
+const ListTag = a.ordered ? 'ol' : 'ul';
+const passThrough = ['core/block', 'core/template-part', 'core/navigation', 'core/tab-panels', 'core/post-template'];
+---
+{name === 'core/paragraph' && <p {...d()} set:html={a.content} />}
+{name === 'core/heading' && <Heading {...d(['wp-block-heading'])} id={a.anchor || undefined} set:html={a.content} />}
+{name === 'core/list-item' && <li {...d()}><Fragment set:html={a.content} />{kids.map((child) => <Astro.self block={child} />)}</li>}
+{name === 'core/list' && <ListTag {...d(['wp-block-list'])}>{kids.map((child) => <Astro.self block={child} />)}</ListTag>}
+{name === 'core/separator' && <hr {...d(['wp-block-separator', 'has-alpha-channel-opacity'])} />}
+{name === 'core/spacer' && <div class="wp-block-spacer" aria-hidden="true" style={`height:${a.height || '100px'}`}></div>}
+{name === 'core/image' && a.url && (
+	<figure {...d(['wp-block-image', a.sizeSlug ? `size-${a.sizeSlug}` : ''].filter(Boolean))}>
+		{a.href ? <a href={a.href}><img src={a.url} alt={a.alt || ''} width={a.media?.width} height={a.media?.height} loading="lazy" style={a.width ? `width:${a.width};height:auto` : undefined} /></a>
+			: <img src={a.url} alt={a.alt || ''} width={a.media?.width} height={a.media?.height} loading="lazy" style={a.width ? `width:${a.width};height:auto` : undefined} />}
+		{a.caption && <figcaption class="wp-element-caption" set:html={a.caption} />}
+	</figure>
+)}
+{name === 'core/button' && (
+	<div class="wp-block-button"><a {...d(['wp-block-button__link', 'wp-element-button'])} href={a.url || undefined} target={a.linkTarget || undefined} rel={a.rel || undefined} set:html={a.text} /></div>
+)}
+{name === 'core/buttons' && <div {...container(['wp-block-buttons', 'swp-flex'])}>{kids.map((child) => <Astro.self block={child} />)}</div>}
+{name === 'core/columns' && <div {...container(['wp-block-columns'])}>{kids.map((child) => <Astro.self block={child} />)}</div>}
+{name === 'core/column' && (
+	<div {...d(['wp-block-column', a.verticalAlignment ? `is-vertically-aligned-${a.verticalAlignment}` : ''].filter(Boolean))} style={[design(a).style, a.width ? `flex-basis:${a.width};flex-grow:0` : ''].filter(Boolean).join(';') || undefined}>
+		{kids.map((child) => <Astro.self block={child} />)}
+	</div>
+)}
+{name === 'core/group' && <GroupTag {...container(['wp-block-group'])} id={a.anchor || undefined}>{kids.map((child) => <Astro.self block={child} />)}</GroupTag>}
+{name === 'core/quote' && <blockquote {...d(['wp-block-quote'])}>{kids.map((child) => <Astro.self block={child} />)}{a.citation && <cite set:html={a.citation} />}</blockquote>}
+{name === 'core/details' && <details {...d(['wp-block-details'])} open={a.showContent || undefined}><summary set:html={a.summary} />{kids.map((child) => <Astro.self block={child} />)}</details>}
+{name === 'core/tabs' && <div {...d(['wp-block-tabs'])}>{kids.map((child) => <Astro.self block={child} />)}</div>}
+{name === 'core/tab-panel' && <section class="wp-block-tab-panel"><h3>{a.label}</h3>{kids.map((child) => <Astro.self block={child} />)}</section>}
+{name === 'core/tab-list' && null}
+{passThrough.includes(name) && kids.map((child) => <Astro.self block={child} />)}
+{![
+	'core/paragraph', 'core/heading', 'core/list-item', 'core/list', 'core/separator', 'core/spacer', 'core/image', 'core/button', 'core/buttons', 'core/columns', 'core/column',
+	'core/group', 'core/quote', 'core/details', 'core/tabs', 'core/tab-panel', 'core/tab-list', ...passThrough,
+].includes(name) && (block.html !== undefined
+	? <Fragment set:html={block.html} />
+	: <div data-block={name}>{kids.map((child) => <Astro.self block={child} />)}</div>)}
+{name === 'core/image' && !a.url && block.html && <Fragment set:html={block.html} />}

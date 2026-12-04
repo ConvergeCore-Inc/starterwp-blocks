@@ -1,0 +1,12 @@
+---
+import Page from '../layouts/Page.astro';
+import { index, entry } from '../lib/content.js';
+
+export function getStaticPaths() {
+	return index.entries
+		.filter((item) => item.path.startsWith('/') && !item.path.includes('?'))
+		.map((item) => ({ params: { path: item.path.replace(/^\/|\/$/g, '') || undefined }, props: { file: item.file } }));
+}
+const data = entry(Astro.props.file);
+---
+<Page entry={data} />

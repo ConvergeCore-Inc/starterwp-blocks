@@ -18,7 +18,7 @@ Stages 2 and 3 share one format (`docs/portable-format.md`), so a front end buil
 | Question | Decision |
 |---|---|
 | Use an existing block-data plugin or our own resolver? | Our own, limited to the blocks the converter emits. A plugin about leaving should not depend on another vendor's plugin. |
-| Reference front end | Astro first, in a separate repository. It reads the exported files. |
+| Reference front end | Astro first. It reads the exported files. It lives in `examples/astro-starter/` so it is tested with the format; it can move to its own repository later. |
 | Custom HTML blocks from Beaver Builder | Convert simple ones to real blocks; report the rest as `raw-html`. |
 | Minimum WordPress version | Unchanged. Tabs use the core Tabs block where WordPress has it and fall back to Details blocks where it does not. |
 | Core Icon and Accordion | The core Icon block only accepts icons from WordPress's own set, so it cannot hold Font Awesome or Ultimate Addons icons; the `starterwp/icon` block stays. Accordions stay as Details blocks, which work on every supported version. |
@@ -32,7 +32,7 @@ Stages 2 and 3 share one format (`docs/portable-format.md`), so a front end buil
 |---|---|---|
 | 1 | Portable format, resolver, `wp swp export`, checks | Done |
 | 2 | The same data over a read-only REST API (public content only) | Done |
-| 3 | Astro reference front end that rebuilds a site from an export | |
+| 3 | Astro reference front end that rebuilds a site from an export | Done, in `examples/astro-starter/` |
 | 4 | Coverage manifest (`docs/COVERAGE.md`), `wp swp-bb coverage`, per-module parity test | Done |
 | 5 | Core-block mappings for the remaining Beaver Builder and Ultimate Addons modules | Done |
 | 6 | Themer: post modules, layouts to block templates, field connections | Done, except connections to custom fields and inline `[wpbb …]` shortcodes, which are reported |
