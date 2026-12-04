@@ -25,7 +25,10 @@ file_put_contents($tmp . '/menu.css', '/* old menu */ .ubermenu .ubermenu-item-l
 li.ubermenu-item-level-0 > .ubermenu-submenu { background: linear-gradient(to right, #d9693b, #a2451f) !important; border-radius: 0 20px 20px 20px; padding-bottom: 20px }
 li.ubermenu-item-level-1 .ubermenu-target-title { font-size: 16px; font-weight: bold }
 .ubermenu-submenu .fa-solid, .ubermenu-submenu .fas { color: #d9693b }
-.ubermenu-custom-content { padding: 0 20px !important; background: url(javascript:alert(1)) }');
+.ubermenu-custom-content { padding: 0 20px !important; background: url(javascript:alert(1)) }
+.ubermenu .ubermenu-submenu .ubermenu-target > .ubermenu-target-description { color: #aaa }
+.ubermenu .ubermenu-submenu .ubermenu-active > .ubermenu-target > .ubermenu-target-description { color: #666 }
+.ubermenu .ubermenu-item-view-all { text-align: center; font-weight: bold; text-decoration: underline; color: #ff0001 }');
 add_filter('swp_bb_icon_svg_folders', static fn($folders) => array_merge([$tmp . '/svgs'], (array)$folders));
 // Only this stylesheet, whatever theme or menu plugin the test site has.
 add_filter('swp_bb_menu_css_files', static fn() => ['the test stylesheet' => $tmp . '/menu.css']);
@@ -103,7 +106,9 @@ $checks = [
     'a link keeps its description and the links under it' => strpos($markup, 'Keep every byte') !== false && strpos($markup, '<a href="https://example.org/firewall">Firewall</a>') !== false && strpos($markup, '>Routing</a>') !== false,
     'full-width custom content spans the grid' => (bool)preg_match('/"layout":\{"columnSpan":3\}.*Talk to <a href="https:\/\/example.org\/sales">sales<\/a>/s', $markup),
     'the automatic post list became a Query Loop for that category' => (bool)preg_match('/<!-- wp:query \{"queryId":\d+,"query":\{"perPage":2,[^>]*"taxQuery":\{(?:"include":\{)?"category":\[' . $category . '\]\}/', $markup) && strpos($markup, '"layout":{"type":"grid","columnCount":2}') !== false && strpos($markup, 'wp:post-excerpt') !== false,
-    'with its "view all" link' => strpos($markup, '<a href="' . esc_url(get_term_link($category, 'category')) . '">All posts</a>') !== false,
+    'with its "view all" link, styled as the old one was (a colour set on the list item never reached the link)' => strpos($markup, '<p class="has-text-align-center" style="font-weight:700;text-decoration:underline"><a href="' . esc_url(get_term_link($category, 'category')) . '">All posts</a></p>') !== false && strpos($markup, '#ff0001') === false,
+    'excerpts and descriptions are small and take the old description colour, not its hover colour' => (bool)preg_match('/wp:post-excerpt \{"excerptLength":100,"style":\{"color":\{"text":"#aaaaaa"\},"typography":\{"fontSize":"0.8em","lineHeight":"1.625"\}\}\}/', $markup)
+        && (bool)preg_match('/<p class="has-text-color" style="color:#aaaaaa;font-size:0.8em">Keep every byte<\/p>/', $markup) && strpos($markup, '#666') === false,
     'items inside a row and column are kept' => strpos($markup, '>In a column</a>') !== false && strpos($markup, '>Tab one</a>') !== false,
     'a widget area and a tab group are reported, and nothing else' => count($result['report']['unconverted']) === 2 && count(preg_grep('/widget area|tab group/', $result['report']['unconverted'])) === 2,
     'the look was read from the stylesheet' => strpos($markup, '"fontWeight":"700","uppercase":true,"textColor":"#123456","activeTextColor":"#fff","activeBackground":"#000"') !== false

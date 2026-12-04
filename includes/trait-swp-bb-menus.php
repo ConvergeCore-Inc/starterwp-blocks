@@ -321,7 +321,7 @@ trait SWP_BB_Menus
         return $this->group(['className' => 'swp-menu-card', 'style' => ['spacing' => ['blockGap' => $gap]]], ['swp-menu-card'], [], ['padding' => $padding], $blocks);
     }
 
-    private function menu_paragraph(string $html, string $fontSize = '', string $align = '', bool $bold = false, string $color = ''): string
+    private function menu_paragraph(string $html, string $fontSize = '', string $align = '', bool $bold = false, string $color = '', bool $underline = false): string
     {
         $attrs = [];
         $classes = [];
@@ -341,6 +341,10 @@ trait SWP_BB_Menus
             // A set weight, not <strong>: "bolder" than a theme's light body text is only regular.
             $attrs['style']['typography']['fontWeight'] = '700';
             $styles[] = 'font-weight:700';
+        }
+        if ($underline) {
+            $attrs['style']['typography']['textDecoration'] = 'underline';
+            $styles[] = 'text-decoration:underline';
         }
         return $this->block('core/paragraph', $attrs, '<p' . ($classes ? ' class="' . implode(' ', $classes) . '"' : '') . ($styles ? ' style="' . esc_attr(implode(';', $styles)) . '"' : '') . '>' . $html . '</p>');
     }
@@ -379,7 +383,7 @@ trait SWP_BB_Menus
         }
         $description = trim((string)$node['item']->description);
         if ($description !== '') {
-            $blocks[] = $this->menu_paragraph($this->inline_html($description));
+            $blocks[] = $this->menu_paragraph($this->inline_html($description), '0.8em', '', false, $look['descriptionColor']);
         }
         $custom = $this->html_to_blocks($this->menu_content((string)($node['settings']['custom_content'] ?? '')), []);
         foreach ($custom as $block) {
@@ -440,27 +444,33 @@ trait SWP_BB_Menus
                 $this->report['notes'][] = 'A menu post list took its category from the menu item above it; set the category on the Query Loop.';
             }
         }
-        $card = [$this->block('core/post-title', ['level' => 3, 'isLink' => true, 'style' => ['typography' => array_filter(['fontSize' => $look['titleSize'], 'fontWeight' => $look['titleBold'] ? '700' : '']), 'spacing' => ['margin' => ['top' => '0', 'bottom' => '0']]]], '', [], '', true)];
+        // As UberMenu draws a post: a tight bold title, then smaller, lighter text directly under it.
+        $card = [$this->block('core/post-title', ['level' => 3, 'isLink' => true, 'style' => ['typography' => array_filter(['fontSize' => $look['titleSize'], 'fontWeight' => $look['titleBold'] ? '700' : '', 'lineHeight' => '1']), 'spacing' => ['margin' => ['top' => '0', 'bottom' => '0']]]], '', [], '', true)];
+        $small = array_filter(['color' => $look['descriptionColor'] !== '' ? ['text' => $this->hex($look['descriptionColor'])] : null, 'typography' => ['fontSize' => '0.8em', 'lineHeight' => '1.625']]); // 80% of the menu's size on the menu's own line spacing
         $sub = (string)($s['dp_subcontent'] ?? 'none');
         if ($sub === 'excerpt') {
-            $card[] = $this->block('core/post-excerpt', ['excerptLength' => 100], '', [], '', true);
+            $card[] = $this->block('core/post-excerpt', ['excerptLength' => 100, 'style' => $small], '', [], '', true);
+            $this->report['notes'][] = 'The menu showed each post\'s hand-written excerpt; the Query Loop also makes one from the post\'s text when there is none.';
         } elseif ($sub === 'date') {
-            $card[] = $this->block('core/post-date', [], '', [], '', true);
+            $card[] = $this->block('core/post-date', ['style' => $small], '', [], '', true);
         } elseif ($sub === 'author') {
-            $card[] = $this->block('core/post-author-name', [], '', [], '', true);
+            $card[] = $this->block('core/post-author-name', ['style' => $small], '', [], '', true);
         } elseif ($sub !== 'none' && $sub !== '') {
             $this->report['notes'][] = 'A menu post list showed custom text under each title; it is not part of the Query Loop.';
         }
         $columns = (int)($s['dp_autocolumns'] ?? 0);
-        $template = $this->block('core/post-template', $columns > 1 ? ['style' => ['spacing' => ['blockGap' => '0']], 'layout' => ['type' => 'grid', 'columnCount' => min(6, $columns)]] : [], '', [$this->menu_box($card)], '');
+        $box = $this->group(['className' => 'swp-menu-card', 'style' => ['spacing' => ['blockGap' => '2px']]], ['swp-menu-card'], [], ['padding' => ['top' => '5px', 'right' => '20px', 'bottom' => '5px', 'left' => '20px']], $card);
+        $template = $this->block('core/post-template', $columns > 1 ? ['style' => ['spacing' => ['blockGap' => '0']], 'layout' => ['type' => 'grid', 'columnCount' => min(6, $columns)]] : [], '', [$box], '');
         $this->queryId++;
-        $out = [$this->block('core/query', ['queryId' => $this->queryId, 'query' => $query], '<div class="wp-block-query">', [$template], '</div>')];
+        $query = $this->block('core/query', ['queryId' => $this->queryId, 'query' => $query], '<div class="wp-block-query">', [$template], '</div>');
+        // UberMenu leaves 20px above a list of posts and 10px below it.
+        $out = [$this->group([], [], [], ['padding' => ['top' => '20px', 'bottom' => '10px']], [$query])];
         $taxonomy = (string)($s['dp_view_all'] ?? 'none');
         $term = $taxonomy !== '' && $taxonomy !== 'none' ? (int)($s['dp_' . $taxonomy] ?? 0) : 0;
         $link = $term > 0 ? get_term_link($term, $taxonomy) : '';
         if (is_string($link) && $link !== '') {
             $text = trim(wp_strip_all_tags((string)($s['dp_view_all_text'] ?? ''))) ?: __('View all', 'starterwp-blocks');
-            $out[] = $this->menu_box([$this->menu_paragraph('<a href="' . esc_url($link) . '">' . esc_html($text) . '</a>', '', $look['viewAll']['align'], $look['viewAll']['bold'], $look['viewAll']['color'])]);
+            $out[] = $this->menu_box([$this->menu_paragraph('<a href="' . esc_url($link) . '">' . esc_html($text) . '</a>', '', $look['viewAll']['align'], $look['viewAll']['bold'], $look['viewAll']['color'], $look['viewAll']['underline'])]);
         }
         return $out;
     }
@@ -471,7 +481,7 @@ trait SWP_BB_Menus
      * Reads how the UberMenu was styled, from CSS. Returns the Mega Menu block's attributes plus the sizes and
      * colours used for the blocks inside its panels.
      *
-     * @return array{menu:array<string,mixed>,titleSize:string,titleBold:bool,contentPadding:array{0:string,1:string},viewAll:array{align:string,bold:bool,color:string},accent:string,sources:string[]}
+     * @return array{menu:array<string,mixed>,titleSize:string,titleBold:bool,contentPadding:array{0:string,1:string},viewAll:array{align:string,bold:bool,color:string,underline:bool},descriptionColor:string,accent:string,sources:string[]}
      */
     private function menu_look(string $config): array
     {
@@ -566,7 +576,10 @@ trait SWP_BB_Menus
             'titleSize' => $get('title', 'font-size'),
             'titleBold' => $titleWeight === '' || in_array($titleWeight, ['bold', 'bolder', '600', '700', '800', '900'], true),
             'contentPadding' => $contentPadding,
-            'viewAll' => ['align' => $get('viewAll', 'text-align') === 'center' ? 'center' : '', 'bold' => in_array($get('viewAll', 'font-weight'), ['bold', '600', '700', '800', '900'], true), 'color' => $get('viewAll', 'color')],
+            // Colour only when a rule names the link itself: one set on the list item does not reach the link.
+            'viewAll' => ['align' => $get('viewAll', 'text-align') === 'center' ? 'center' : '', 'bold' => in_array($get('viewAll', 'font-weight'), ['bold', '600', '700', '800', '900'], true),
+                'color' => $get('viewAllLink', 'color'), 'underline' => $get('viewAll', 'text-decoration') === 'underline' || $get('viewAllLink', 'text-decoration') === 'underline'],
+            'descriptionColor' => $get('description', 'color'),
             'accent' => $get('icon', 'color'),
             'sources' => $sources,
         ];
@@ -613,6 +626,8 @@ trait SWP_BB_Menus
             'icon' => '/\.ubermenu-submenu \.(?:fa[srlbdt]?|fa-[\w-]+|ubermenu-icon)$/',
             'content' => '/\.ubermenu-custom-content(?:-padded)?$/',
             'viewAll' => '/\.ubermenu-item-view-all$/',
+            'viewAllLink' => '/\.ubermenu-item-view-all[> ](?:a|\.ubermenu-target)$/',
+            'description' => '/\.ubermenu-target-description$/',
         ];
         $clean = static function (string $v): string {
             $v = trim(preg_replace('/\s+/', ' ', $v));
@@ -628,8 +643,10 @@ trait SWP_BB_Menus
                 if (preg_match('/\.ubermenu-skin-([\w-]+)/', $selector, $m) && $skin !== '' && $m[1] !== $skin) {
                     continue; // a rule for another skin
                 }
+                $state = (bool)preg_match('/:hover|:focus|\.ubermenu-active|\.ubermenu-current/', $selector);
                 foreach ($patterns as $role => $pattern) {
-                    if (!preg_match($pattern, $selector)) {
+                    // Hover and current-page rules only describe the active top-level item.
+                    if (!preg_match($pattern, $selector) || ($state && $role !== 'topActive')) {
                         continue;
                     }
                     foreach (explode(';', $rule[2]) as $declaration) {
